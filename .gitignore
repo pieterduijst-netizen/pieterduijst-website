@@ -1,11 +1,10 @@
 # Third-party website source downloaded for design study only. Never commit or ship it.
 research/design-reference/tonyrobbins-source/
 
-# Build output, private media, local secrets. Never commit or ship these.
+# Build output, private source media, local secrets. Never commit or ship these.
 dist/
 media/pieter-source/*
 !media/pieter-source/INVENTORY.md
-media/video/
 sentral/
 .dev.vars
 .env*
