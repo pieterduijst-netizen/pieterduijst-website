@@ -63,11 +63,30 @@
      portrait on the left (fading into the blue, loaded first) and the headline, the line and the
      booking button to its right, centred up and down. Under 1024px the portrait is a cropped band on
      top (fading into the blue), then the headline, the line and the button, all on the first screen
-     of a phone. There is no video in the hero. -->
+     of a phone. Once hero.video is set, his clip takes the portrait's place: a tap-to-play 9:16 player in
+     the same white frame as the story's (under 1024px below the words, from 1024px in the left column).
+     The poster is on the first screen, so it is not lazy. -->
 <section data-section="hero" class="band {{band}} hero" id="hero">
+{{#if hero.video}}
+  <div class="hero__media">
+    <div class="media-panel video-frame" data-video="hero">
+      <img src="{{hero.poster}}" alt="" decoding="async">
+      <video playsinline controls preload="none" aria-label="{{hero.videoLabel}}">
+        <source src="{{hero.video}}" type="video/mp4">
+{{#if hero.captions}}
+        <track kind="captions" src="{{hero.captions}}" srclang="en" label="English">
+{{/if}}
+      </video>
+      <button type="button" class="media-panel__play" data-video-play>{{hero.playLabel}}</button>
+    </div>
+    <p class="small" data-video-error="hero" hidden>{{videoError}}</p>
+  </div>
+{{/if}}
+{{#unless hero.video}}
 {{#if hero.portrait}}
   <img class="hero__portrait" src="{{hero.portrait}}" alt="{{hero.portraitAlt}}" width="920" height="920" decoding="async">
 {{/if}}
+{{/unless}}
   <div class="hero__text">
     <h1 class="hero__title">{{hero.headline}}</h1>
     <p class="lead">{{hero.subline}}</p>

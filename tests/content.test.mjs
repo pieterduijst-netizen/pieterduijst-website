@@ -186,10 +186,38 @@ test('the hero says the headline, then the line from the content file directly u
   assert.equal(textOf(line[1]), content.hero.subline);
 });
 
-// The hero is the first screen and nothing more: the portrait, then the headline, line and booking
-// button. Revision 2 (2026-12-18): the 44 s clip is gone from the page, with its still and error line.
-test('hero: the portrait, then the headline, line and booking button, and no video, clip or still', () => {
+// The hero is the first screen: his clip (or, with hero.video empty, his portrait), the headline, line
+// and booking button. Revision 3 (2026-12-19): the owner put his "Meaning in Life" clip in the hero.
+const heroOffContent = withContent((c) => { empty(c); c.hero.video = ''; });
+const HERO_OFF = page(heroOffContent);
+
+test('hero with the clip on (as shipped): a tap-to-play 9:16 player in the frame, then the headline, line and booking button', () => {
   const hero = section(STATES.default, 'hero');
+  const at = (re) => hero.search(re);
+  const order = [at(/<div class="hero__media">/), at(/<div class="hero__text">/), at(/<h1 class="hero__title"/), at(/<p class="lead"/), at(/data-action="book"/)];
+  order.forEach((i, n) => assert.ok(i > 0, `missing in the hero: part ${n}`));
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'the player first in the markup, then the text');
+  assert.ok(!/hero__portrait/.test(hero), 'no portrait while the clip is on');
+  const panel = hero.match(/<div class="media-panel video-frame" data-video="hero">([\s\S]*?)<\/div>/);
+  assert.ok(panel, 'the player in the shared white frame');
+  const video = panel[1].match(/<video\b([^>]*)>([\s\S]*?)<\/video>/);
+  assert.ok(video, 'video element');
+  assert.ok(!/\bautoplay\b/.test(video[1]));
+  assert.match(video[1], /\bpreload="none"/);
+  assert.match(video[1], /\bplaysinline\b/);
+  assert.match(video[1], /\bcontrols\b/);
+  assert.match(video[1], new RegExp(`aria-label="${content.hero.videoLabel}"`));
+  assert.match(video[2], new RegExp(`<source src="${content.hero.video}" type="video/mp4">`));
+  assert.equal(/<track\b/.test(video[2]), content.hero.captions !== '', 'a captions track only when hero.captions is set');
+  // The poster is on the first screen, so it is a plain (not lazy) image under the poster-less video.
+  assert.match(panel[1], new RegExp(`<img src="${content.hero.poster.replace(/\./g, '\\.')}" alt="" decoding="async">`));
+  assert.match(panel[1], new RegExp(`data-video-play>${content.hero.playLabel.replace(/[()]/g, '\\$&')}</button>`));
+  assert.match(hero, /<p class="small" data-video-error="hero" hidden>/);
+  assert.ok(hero.trimEnd().endsWith('</div>\n</section>'), 'the text block is the last thing in the hero');
+});
+
+test('hero with the clip off: the portrait, then the headline, line and booking button, and no video', () => {
+  const hero = section(HERO_OFF, 'hero');
   const at = (re) => hero.search(re);
   const order = [at(/<img class="hero__portrait"/), at(/<div class="hero__text">/), at(/<h1 class="hero__title"/), at(/<p class="lead"/), at(/data-action="book"/)];
   order.forEach((i, n) => assert.ok(i > 0, `missing in the hero: part ${n}`));
@@ -197,23 +225,15 @@ test('hero: the portrait, then the headline, line and booking button, and no vid
   const portrait = hero.match(/<img class="hero__portrait"([^>]*)>/)[1];
   assert.match(portrait, new RegExp(`src="${content.hero.portrait.replace(/\./g, '\\.')}"`));
   assert.match(portrait, /alt="Pieter Duijst, smiling into the camera, close up"/);
-  assert.doesNotMatch(portrait, /fetchpriority/, 'the portrait has no high-priority hint (it is a plain image)');
-  const text = hero.match(/<div class="hero__text">([\s\S]*?)<\/div>/);
-  assert.ok(text, 'text block');
-  for (const re of [/<h1 class="hero__title"/, /<p class="lead"/, /data-action="book"/]) assert.match(text[1], re);
-  assert.ok(hero.trimEnd().endsWith('</section>') && (hero.match(/<section\b/g) || []).length === 1, 'one hero section');
-  assert.ok(hero.trimEnd().endsWith('</div>\n</section>'), 'the text block is the last thing in the hero');
-  for (const html of [STATES.default, STATES.full, ALL_ON]) {
-    const h = section(html, 'hero');
-    assert.ok(!/<video\b|<track\b|<source\b|data-video|media-panel|hero__clip|hero__still|class="label/.test(h), 'no video, panel, error line, clip or still in the hero');
-    assert.ok(!/data-video-play|data-video-error/.test(h), 'no play button or error line in the hero');
-  }
-  assert.ok(!/hero__clip|hero__still|hero__card/.test(readFileSync(join(ROOT, 'src/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), 'no hero clip rules are left in the styles');
+  assert.ok(!/<video\b|<track\b|<source\b|data-video|media-panel|hero__media/.test(hero), 'no player in the hero');
+  assert.ok(!/hero__clip|hero__still|hero__card/.test(readFileSync(join(ROOT, 'src/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), 'no old hero clip rules are left in the styles');
 });
 
-test('the hero video keys are gone from the content (nothing uses them)', () => {
-  for (const k of ['video', 'captions', 'videoLabel', 'playLabel', 'poster', 'cardLabel', '_note']) assert.ok(!(k in content.hero), `hero.${k} is gone`);
-  assert.deepEqual(Object.keys(content.hero).filter((k) => !k.startsWith('_')).sort(), ['headline', 'portrait', 'portraitAlt', 'storyLabel', 'subline']);
+test('the hero clip keys are in the content and its files exist', () => {
+  assert.deepEqual(Object.keys(content.hero).filter((k) => !k.startsWith('_')).sort(), ['captions', 'headline', 'playLabel', 'portrait', 'portraitAlt', 'poster', 'storyLabel', 'subline', 'video', 'videoLabel']);
+  assert.ok(existsSync(join(ROOT, content.hero.poster)), 'the hero poster exists');
+  if (content.hero.video.startsWith('/video/')) assert.ok(existsSync(join(ROOT, 'media', content.hero.video)), 'the hero clip exists in media/video/');
+  if (content.hero.captions) assert.ok(existsSync(join(ROOT, content.hero.captions)), 'the hero captions exist');
 });
 
 test('R2: while a clip plays nothing covers it; site.js marks the section (no :has() needed)', () => {
@@ -535,8 +555,8 @@ test('R5: each video is tap-to-play: no autoplay, preload none, playsinline, pos
   const html = ALL_ON;
   const c = allOnContent;
   const panels = [...html.matchAll(/<div class="media-panel(?: video-frame)?" data-video="([^"]+)">/g)].map((m) => m[1]);
-  assert.deepEqual(panels, ['story', 'recognise'], 'every video panel on the page is checked below (the hero has none)');
-  for (const id of panels) {
+  assert.deepEqual(panels, ['hero', 'story', 'recognise'], 'every video panel on the page (the hero has its own test above)');
+  for (const id of panels.filter((p) => p !== 'hero')) {
     const wrap = html.match(new RegExp(`<div class="media-panel(?: video-frame)?" data-video="${id}">([\\s\\S]*?)</div>`));
     assert.ok(wrap, `${id}: media-panel wrapper with data-video`);
     const inner = wrap[1];
@@ -642,15 +662,16 @@ test('story video on (as shipped): the text column holds the heading, the list a
     assert.match(media, /<p class="small" data-video-error="story" hidden>/);
     assert.ok(!/story__still/.test(story), `${state}: no still when the video is on`);
     assert.equal((story.match(/<video\b/g) || []).length, 1);
-    assert.equal((html.match(/<video\b/g) || []).length, 1, `${state}: the story is the only video on the page`);
-    assert.equal((html.match(/data-video-play/g) || []).length, 1);
+    assert.equal((html.match(/<video\b/g) || []).length, 2, `${state}: the hero clip and the story are the only videos on the page`);
+    assert.equal((html.match(/data-video-play/g) || []).length, 2, `${state}: one play button for the hero clip, one for the story`);
   }
 });
 
 test('story video off: the media column shows the still in the same 9:16 window, with no video, play button or error line', () => {
   const html = STORY_OFF;
-  assert.ok(!/data-video="story"|data-video-error="story"|data-video-play/.test(html));
-  assert.equal((html.match(/<video\b/g) || []).length, 0, 'no video anywhere on the page');
+  assert.ok(!/data-video="story"|data-video-error="story"/.test(html));
+  assert.equal((html.match(/data-video-play/g) || []).length, 1, 'only the hero clip has a play button');
+  assert.equal((html.match(/<video\b/g) || []).length, 1, 'the hero clip is the only video on the page');
   const story = section(html, 'story');
   assert.ok(!/<video\b|<button\b|<track\b|data-video/.test(story));
   const { media } = checkStoryText('off', story);

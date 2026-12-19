@@ -45,20 +45,23 @@ const storyOff = (c) => { c.story.video = ''; };
 const recogniseOn = (c) => { c.recognise.video = '/video/recognise.mp4'; };
 const allOn = (c) => { storyOn(c); recogniseOn(c); };
 
-test('U5: the story clip is on by default and the recognise video is off; each can be switched; the hero has none', () => {
+test('U5: the hero clip and the story clip are on by default and the recognise video is off; each can be switched', () => {
   const count = (fn) => [...page(fn).matchAll(/<video\b/g)].length;
-  assert.equal(count(), 1, 'the story clip only (the hero has none)');
-  assert.equal(count(storyOff), 0, 'story video emptied: no video on the page');
-  assert.equal(count(storyOn), 1, 'story video');
-  assert.equal(count((c) => { storyOff(c); recogniseOn(c); }), 1, 'recognise video alone');
-  assert.equal(count(recogniseOn), 2, 'story and recognise video');
-  assert.equal(count(allOn), 2, 'story and recognise video');
+  const heroOff = (c) => { c.hero.video = ''; };
+  assert.equal(count(), 2, 'the hero clip and the story clip');
+  assert.equal(count(heroOff), 1, 'hero video emptied: the story clip only');
+  assert.equal(count(storyOff), 1, 'story video emptied: the hero clip only');
+  assert.equal(count((c) => { heroOff(c); storyOff(c); }), 0, 'both emptied: no video on the page');
+  assert.equal(count(storyOn), 2, 'hero and story video');
+  assert.equal(count((c) => { heroOff(c); storyOff(c); recogniseOn(c); }), 1, 'recognise video alone');
+  assert.equal(count(recogniseOn), 3, 'hero, story and recognise video');
+  assert.equal(count(allOn), 3, 'hero, story and recognise video');
 });
 
 test('U5: no video autoplays and every video has preload="none"', () => {
   const html = page(allOn);
   const videos = [...html.matchAll(/<video\b([^>]*)>/g)].map((m) => m[1]);
-  assert.equal(videos.length, 2, 'story and recognise video');
+  assert.equal(videos.length, 3, 'hero, story and recognise video');
   for (const attrs of videos) {
     assert.ok(!/\bautoplay\b/.test(attrs), 'no autoplay');
     assert.match(attrs, /\bpreload="none"/);
@@ -147,16 +150,16 @@ test('video play scrolls the clip into view and honours reduced motion', () => {
 test('tap to play covers every video panel on the page, and starting one pauses the others', () => {
   const videos = fnBody(siteJs(), 'setupVideos');
   assert.match(videos, /querySelectorAll\('\.media-panel\[data-video\]'\)/, 'every panel with data-video is set up, not a fixed list');
-  for (const id of ['story', 'recognise']) assert.ok(!videos.includes(`'${id}'`) && !videos.includes(`"${id}"`), `setupVideos does not single out "${id}"`);
+  for (const id of ['hero', 'story', 'recognise']) assert.ok(!videos.includes(`'${id}'`) && !videos.includes(`"${id}"`), `setupVideos does not single out "${id}"`);
   assert.match(videos, /\[data-video-play\]/);
   assert.match(videos, /addEventListener\('play', function \(\) \{\s*videos\.forEach\(function \(other\) \{\s*if \(other !== video && !other\.paused\) other\.pause\(\);/, 'a video that starts pauses the others');
   assert.match(videos, /data-video-error/, 'each panel finds its own error line by name');
   // The markup side: every panel on a page with both videos on has a play control and an error line of its own.
   const html = page(allOn);
   const ids = [...html.matchAll(/<div class="media-panel(?: video-frame)?" data-video="([^"]+)">/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ['story', 'recognise']);
+  assert.deepEqual(ids, ['hero', 'story', 'recognise']);
   for (const id of ids) assert.ok(new RegExp(`data-video-error="${id}"`).test(html), `${id}: error line`);
-  assert.equal((html.match(/data-video-play/g) || []).length, 2);
+  assert.equal((html.match(/data-video-play/g) || []).length, 3);
 });
 
 test('the script holds no carousel code, and nothing on the page asks for one', () => {
