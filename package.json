@@ -1,0 +1,12 @@
+{
+  "name": "pieter-duijst",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:release": "node scripts/build.mjs --release",
+    "check:publish": "sh scripts/check-publish.sh",
+    "test": "node --test tests/*.test.mjs",
+    "serve": "node scripts/serve.mjs"
+  }
+}

@@ -1,0 +1,1494 @@
+/* ==========================================================================
+   Pieter Duijst - design system and page layout
+
+   Phone first. Original code. One short page on two colours only: the light
+   blue of the hero band (--color-tone) and white. Order: header (white), hero
+   (blue), my story (white), who this is for (blue), questions (white), booking
+   strip (blue), footer (white). No black, photo or accent bands. Black text and
+   black buttons sit on both colours; the dark layer on a video picture is part
+   of the video, not a band.
+
+   Colour model (tested by tests/design.test.mjs):
+   - A "surface" is any rule that declares --bg. Every surface declares the same
+     surface variables: --bg, --fg, --fg-muted, --rule, --focus and the button
+     pairs. Surfaces: .band--white (also :root, .site-header and
+     .booking__calendar) and .band--tone.
+   - Text uses var(--fg) or var(--fg-muted) only. A rule that sets a background
+     colour also sets `color`, so every pair can be checked for contrast.
+   - Text on a video picture (the play pill) sits on its own dark pill; the
+     placeholder window for a video not yet recorded is a white frame on the
+     blue band (.video-soon).
+
+   Breakpoints: 359.98px and under (smaller wordmark), 439.98px and under (short
+   label on the header button), 768px (type steps, section padding 40 -> 80),
+   1024px (columns, side padding 20 -> 40, header 64 -> 80, hero first screen in two zones, my
+   story and who this is for side by side), 1200px (header links in the bar). Without
+   scripts, under 1200px, a row of links hangs under the header, so jumps leave room
+   for it, and from 1024px the hero is shorter by that row.
+   The hero is the first screen and nothing else: the portrait and the words. From 1024px they
+   sit in two zones in one row as tall as the screen under the header (portrait left, headline,
+   line and button to its right); under 1024px they stack (portrait band on top, then the
+   words). There is no video in the hero.
+   My story comes right under it, on white, the mirror image of who this is for: from 1024px a 9:16
+   window in a white frame on the left (the player once story.video is set, a still until then) and
+   the heading, the six paragraphs as a list and the booking button on the right; under 1024px the heading, the window, the list, then the button.
+
+   Class index:
+   layout ....... .band .band--white|tone, .wrap, .halves (+ --centre, __text,
+                  __media, __sticky; my story, who this is for and questions)
+   type ......... h1 h2, .lead, .label (mono label with dot), .small
+   buttons ...... .button (+ --secondary, --small), .menu-button (+ __open, __close)
+   media ........ .media-panel (+ __play, .is-playing; pill hidden under body.no-js;
+                  .has-playing-video on the section while its clip plays),
+                  .video-soon (+ __label), .video-frame (the white frame the story window shares with it)
+   header ....... .site-header (+ __brand, __end, .is-open), .site-nav (+ __list),
+                  .button__long .button__short
+   hero ......... .hero .hero__portrait .hero__text .hero__title
+   story ........ .story .story__halves (a .halves with its text column dissolved under 1024px)
+                  .story__still (or the .media-panel); the text uses .checklist
+   who for ...... .checklist (+ the media column: .media-panel or .video-soon)
+   questions .... .faq .faq-item
+   booking ...... .strip (+ __row, __text, __title, __lead, __actions)
+                  .booking__price (+ -lead) .booking__fallback .meta-item (+ __label)
+                  .booking__calendar .booking__loading .booking__privacy
+                  .booking__tiktok (the secondary TikTok link)
+   contact form . .form (+ __field, __error, __status, __done, __trap) inside .strip__actions
+   footer ....... .foot__grid .footer-links .foot__info .foot__block
+                  .foot__heading .foot__muted .foot__legal .foot__legal-mid
+                  .foot__social
+   utilities .... [hidden]
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ fonts */
+
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter-latin-var.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter Tight";
+  src: url("fonts/InterTight-latin-var.woff2") format("woff2");
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-Regular-Latin1.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Palette */
+  --color-black: #000000;
+  --color-black-2: #303134;
+  --color-white: #ffffff;
+  --color-white-1: #f6f6f7;
+  --color-white-2: #dadbdf;
+  --color-rule-light: #e5e7eb;
+  /* Light blue sampled from the fleece in his portrait (portrait-3.jpg); black text on it is 11.9:1. */
+  --color-tone: #a4c6ee;
+  /* Families, each with system fallbacks */
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type scale: the reference's phone sizes; the desktop sizes are set from 768px below. */
+  --fs-display: 3rem;          /* 48 / 75.2 */
+  --fs-h2: 2.4875rem;          /* 39.8 / 60.8 */
+  --fs-md: 1.3219rem;          /* 21.15 / 24: small heading, FAQ question */
+  --fs-body: 1rem;             /* 16 / 19.456 */
+  --fs-small: 0.875rem;        /* 14 / 14.6 */
+  --fs-label: 0.8rem;          /* 12.8 / 14 mono */
+  --fs-button: 0.8rem;         /* 12.8 / 14.6 */
+  --fs-nav: 0.875rem;          /* 14 */
+
+  --lh-display: 0.9;
+  --lh-heading: 0.9;
+  --lh-body: 1.5;
+  --tracking-display: -0.05em;
+  --tracking-heading: -0.05em;
+  --tracking-label: 0;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 2.5rem;
+  --space-9: 3.5rem;
+  --space-10: 5rem;
+  --space-section: 2.5rem;   /* 40px phone, 80px from 768px */
+  --gutter: 1.25rem;         /* 20px phone, 40px from 1024px */
+  --gap: 1.25rem;            /* 20px phone, 40px from 1024px */
+  --container: 95rem;        /* 1520px content: a 1600px wrapper less 40px padding each side */
+  --measure: 65ch;
+
+  /* Radii */
+  --radius-media: 1rem;
+  --radius-tile: 0.75rem;
+  --radius-pill: 9999px;
+
+  /* Sizes */
+  --header-h: 4rem;          /* 64px phone, 80px from 1024px */
+  --tap: 2.75rem;            /* 44px minimum touch target */
+  --links-row: 0px;          /* height of the no-script link row under the header (set under .no-js) */
+  --button-h: 2.8125rem;     /* 45px phone, 56px from 768px */
+  --media-max-w: 25rem;      /* vertical video never wider than 400px */
+  --calendar-min-h: 37.5rem; /* reserved booking area */
+
+  /* Motion (only applied when the visitor allows motion) */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration: 0.3s;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --fs-display: 4.7rem;
+    --fs-h2: 3.8rem;
+    --fs-md: 1.5rem;
+    --fs-body: 1.216rem;
+    --fs-small: 0.913rem;
+    --fs-label: 0.875rem;
+    --fs-button: 0.913rem;
+    --space-section: 5rem;
+    --button-h: 3.5rem;
+    --calendar-min-h: 43.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 2.5rem;
+    --gap: 2.5rem;
+    --header-h: 5rem;
+  }
+}
+
+/* --------------------------------------------------------------- surfaces */
+
+:root,
+.band--white,
+.site-header,
+.booking__calendar {
+  --bg: var(--color-white);
+  --fg: var(--color-black);
+  --fg-muted: rgba(0, 0, 0, 0.7);
+  --rule: var(--color-rule-light);
+  --focus: var(--color-black);
+  --btn-bg: var(--color-black);
+  --btn-fg: var(--color-white);
+  --btn-bg-hover: var(--color-black-2);
+  --btn2-bg: var(--color-white-1);
+  --btn2-fg: var(--color-black);
+  --btn2-bg-hover: var(--color-white-2);
+  --btn2-border: var(--color-white-1);
+}
+
+.band--tone {
+  --bg: var(--color-tone);
+  --fg: var(--color-black);
+  --fg-muted: rgba(0, 0, 0, 0.75);
+  --rule: rgba(0, 0, 0, 0.2);
+  --focus: var(--color-black);
+  --btn-bg: var(--color-black);
+  --btn-fg: var(--color-white);
+  --btn-bg-hover: var(--color-black-2);
+  --btn2-bg: rgba(255, 255, 255, 0.5);
+  --btn2-fg: var(--color-black);
+  --btn2-bg-hover: rgba(255, 255, 255, 0.7);
+  --btn2-border: rgba(0, 0, 0, 0.2);
+}
+
+/* ------------------------------------------------------------------- base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+[id] {
+  scroll-margin-top: var(--header-h);
+}
+
+/* Keyboard focus never scrolls a control under the sticky header. */
+a,
+button,
+summary,
+video {
+  scroll-margin-top: var(--header-h);
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+/* The width and height attributes only reserve the shape; the size comes from the CSS. */
+img {
+  height: auto;
+}
+
+h1,
+h2,
+p,
+ul,
+ol,
+figure,
+blockquote {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tracking-display);
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+button {
+  font: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+.button:focus-visible,
+video:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* The panel clips with overflow: hidden, so the video's ring is drawn inside it. */
+.media-panel > video:focus-visible {
+  outline-offset: -3px;
+}
+
+.lead {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+.small {
+  font-size: var(--fs-small);
+  color: var(--fg-muted);
+}
+
+/* ------------------------------------------------------------------ bands */
+
+/* A band is full width. Its content sits in .wrap (1600px wrapper: 40px side padding, 20px on
+   phones). */
+.band {
+  position: relative;
+  background-color: var(--bg);
+  color: var(--fg);
+  padding-block: var(--space-section);
+}
+
+.wrap {
+  padding-inline: max(var(--gutter), (100% - var(--container)) / 2);
+}
+
+/* Mono label with a round dot before it. */
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.label::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--button-h);
+  padding: var(--space-3) var(--space-6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-body);
+  font-size: var(--fs-button);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.025em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button--secondary {
+  background-color: var(--btn2-bg);
+  color: var(--btn2-fg);
+  border-color: var(--btn2-border);
+}
+
+.button--small {
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--fs-button);
+}
+
+/* A trailing arrow on every button. The empty alt text after the slash keeps screen readers quiet. */
+.button::after {
+  content: "\2192";
+  content: "\2192" / "";
+  display: inline-block;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background-color: var(--btn-bg-hover);
+    color: var(--btn-fg);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.45);
+  }
+
+  .button:hover::after {
+    transform: translateX(3px);
+  }
+
+  .button--secondary:hover {
+    background-color: var(--btn2-bg-hover);
+    color: var(--btn2-fg);
+  }
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+@media (min-width: 768px) {
+  .button {
+    padding-inline: var(--space-7);
+  }
+
+  .button--small {
+    padding-inline: var(--space-4);
+  }
+}
+
+
+/* ------------------------------------------------------------ media panel */
+
+/* A rounded video panel: <div class="media-panel"><video>...</video>
+   <button class="media-panel__play">Play</button></div>. The wrapper adds the bottom gradient
+   and the play control; .is-playing hides both. 9:16 unless a section sets another shape. */
+.media-panel {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  width: min(100%, var(--media-max-w), calc(80svh * 9 / 16));
+  border-radius: var(--radius-media);
+  overflow: hidden;
+  background-color: var(--color-black);
+  color: var(--color-white);
+  isolation: isolate;
+}
+
+.media-panel > video,
+.media-panel > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.media-panel::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 45%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+  pointer-events: none;
+  z-index: 1;
+}
+
+.media-panel__play {
+  position: absolute;
+  left: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-5) var(--space-2) var(--space-4);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-pill);
+  background-color: rgba(0, 0, 0, 0.6);
+  color: var(--color-white);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-body);
+  font-size: var(--fs-button);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.media-panel__play::before {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.4375rem 0 0.4375rem 0.75rem;
+  border-color: transparent transparent transparent currentColor;
+}
+
+@media (hover: hover) {
+  .media-panel__play:hover {
+    background-color: rgba(0, 0, 0, 0.8);
+    color: var(--color-white);
+  }
+}
+
+/* Two-colour ring: white with a black edge, so it shows on light and dark pictures. */
+.media-panel__play:focus-visible {
+  outline: 3px solid var(--color-white);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--color-black);
+}
+
+.media-panel.is-playing::after,
+.media-panel.is-playing .media-panel__play {
+  display: none;
+}
+
+/* Without scripts (<body class="no-js">, swapped to "js" by site.js) the video
+   keeps its own controls, so the pill and gradient would only cover them. */
+.no-js .media-panel::after,
+.no-js .media-panel__play {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ header */
+
+/* Sticky white bar with a thin rule under it: wordmark left, links centred (from 1200px), booking
+   pill and (under 1200px, with scripts) the menu button right. Never changes on scroll. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: var(--header-h);
+  padding-inline: max(var(--gutter), (100% - var(--container)) / 2);
+  border-bottom: 1px solid var(--rule);
+  background-color: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 6px 20px -12px rgba(0, 0, 0, 0.25);
+}
+
+.site-header__brand {
+  flex: none;
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-header__end .button {
+  white-space: nowrap;
+}
+
+.site-header__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.button__short {
+  display: none;
+}
+
+.site-nav__list {
+  display: flex;
+}
+
+.site-nav a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--fs-nav);
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .site-nav a:hover {
+    text-decoration: underline;
+  }
+}
+
+.menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  margin-right: -0.625rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.menu-button__close,
+.site-header.is-open .menu-button__open {
+  display: none;
+}
+
+.site-header.is-open .menu-button__close {
+  display: inline;
+}
+
+/* Under 1200px the links live in a full-screen panel opened by the menu button. Without
+   scripts the button cannot work, so the links show as a sideways row under the bar. */
+@media (max-width: 1199.98px) {
+  .site-nav {
+    display: none;
+  }
+
+  .site-header.is-open .site-nav {
+    position: fixed;
+    inset: var(--header-h) 0 0 0;
+    z-index: 39;
+    display: block;
+    overflow-y: auto;
+    padding: var(--space-5) max(var(--gutter), (100% - var(--container)) / 2) var(--space-8);
+    border-top: 1px solid var(--rule);
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+
+  .site-header.is-open .site-nav__list {
+    flex-direction: column;
+  }
+
+  .site-header.is-open .site-nav a {
+    min-height: 3rem;
+    padding-inline: 0;
+    font-size: 1rem;
+  }
+
+  /* The no-script link row (on white, like the bar) hangs under the bar, so the hero, the first
+     section, starts below it. */
+  .no-js {
+    --links-row: calc(var(--tap) + 1px);
+  }
+
+  .no-js [data-section="hero"] {
+    margin-top: var(--links-row);
+  }
+
+  /* Jumps and keyboard focus leave room for the header and the link row under it. */
+  .no-js [id],
+  .no-js a,
+  .no-js button,
+  .no-js summary,
+  .no-js video {
+    scroll-margin-top: calc(var(--header-h) + var(--links-row));
+  }
+
+  .no-js .site-nav {
+    position: absolute;
+    inset: 100% 0 auto 0;
+    display: block;
+    overflow-x: auto;
+    padding-inline: max(var(--gutter), (100% - var(--container)) / 2);
+    border-bottom: 1px solid var(--rule);
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+}
+
+/* The page behind the open menu panel does not scroll. */
+html.menu-open {
+  overflow: hidden;
+}
+
+@media (min-width: 1200px) {
+  html.menu-open {
+    overflow: visible;
+  }
+
+  .site-nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .menu-button {
+    display: none;
+  }
+}
+
+@media (max-width: 439.98px) {
+  .site-header {
+    gap: var(--space-2);
+  }
+
+  .site-header .button__long {
+    display: none;
+  }
+  .site-header .button__short {
+    display: inline;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .site-header__brand {
+    font-size: 0.9375rem;
+    letter-spacing: 0.06em;
+  }
+}
+
+/* -------------------------------------------------------------------- hero */
+
+/* Phones and tablets (under 1024px): one centred column on the blue band: his portrait as a band
+   across the top (cropped, fading into the blue at the bottom, his whole face in view), then the
+   headline, the line and the booking button. All of it fits on the first screen of a 390 x 844
+   phone, so the band is sized by the screen's height (under half of it, about as tall as it is
+   wide on a phone). From 768px it is a centred square instead. There is no video in the hero. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  padding: 0 var(--gutter) var(--space-9);
+  text-align: center;
+}
+
+.hero__portrait {
+  flex: none;
+  width: calc(100% + 2 * var(--gutter));
+  max-width: none;
+  height: min(46vh, 26rem);
+  height: min(46svh, 26rem);
+  object-fit: cover;
+  object-position: 50% 0%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+}
+
+.hero__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 40rem;
+}
+
+.hero__text > .lead {
+  max-width: 34rem;
+}
+
+/* The booking button and the light "My story" button in one row that wraps on a phone. */
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .hero__text {
+    gap: var(--space-5);
+  }
+
+  /* On a tablet the portrait is a square (his whole face), centred, and fades into the blue on
+     all four sides instead of running across the screen. */
+  .hero__portrait {
+    width: min(100%, 28rem);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-position: 50% 50%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%), linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, #000 72%, transparent 100%), linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+/* From 1024px: one row, as tall as the screen under the header (never under 34rem, never over
+   62rem), so the hero is exactly the first screen: the portrait on the left fills it from top to
+   bottom and fades into the blue, and the headline, the line and the booking button sit to its
+   right, centred up and down. The headline scales with the screen's height too, so a 1280 x 720
+   laptop shows the portrait and the whole text block with no scrolling. */
+@media (min-width: 1024px) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: clamp(34rem, calc(100vh - var(--header-h)), 62rem);
+    grid-template-rows: clamp(34rem, calc(100svh - var(--header-h)), 62rem);
+    align-items: center;
+    column-gap: var(--gap);
+    padding: 0;
+    text-align: left;
+  }
+
+  .hero__portrait {
+    align-self: stretch;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+    object-position: 50% 25%;
+    -webkit-mask-image: linear-gradient(to right, #000 62%, transparent 98%);
+    mask-image: linear-gradient(to right, #000 62%, transparent 98%);
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+  }
+
+  .hero__actions {
+    justify-content: flex-start;
+  }
+
+  .hero__text {
+    grid-column: 2;
+    align-items: flex-start;
+    max-width: 46rem;
+    padding-right: max(var(--gutter), (100vw - var(--container)) / 2);
+  }
+
+  .hero__title {
+    font-size: clamp(2.75rem, min(5vw, 10vh), 5.75rem);
+    font-size: clamp(2.75rem, min(5vw, 10svh), 5.75rem);
+  }
+
+  .hero__text > .lead {
+    max-width: 38rem;
+  }
+}
+
+/* Without scripts the link row hangs under the header, so the first screen is that much shorter
+   and the portrait and the words still fit under it. */
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  .no-js .hero {
+    grid-template-rows: clamp(34rem, calc(100vh - var(--header-h) - var(--links-row)), 62rem);
+    grid-template-rows: clamp(34rem, calc(100svh - var(--header-h) - var(--links-row)), 62rem);
+  }
+}
+
+/* ---------------------------------------------------------------- my story */
+
+/* On white, right under the hero, the mirror image of who this is for (.halves.halves--centre): the
+   heading, the list and the booking button in the text column on the right, a 9:16 window in the media column on the
+   left (the player once story.video is set, otherwise a still), framed like .video-soon. The markup
+   keeps the text first (heading first for screen readers); from 1024px the media column gets order -1
+   so the grid puts it in the first column. The heading is the plain h2, the same size as the one in
+   who this is for.
+   Under 1024px the order is the heading, the window, the list, then the button. The text column has no
+   box of its own there (display: contents), so its children join the grid and are ordered; from
+   1024px it is the left column again. */
+.story__halves > .halves__text {
+  display: contents;
+}
+
+.story__halves > .halves__text > h2 {
+  order: 1;
+}
+
+.story__halves > .halves__media {
+  order: 2;
+}
+
+.story__halves > .halves__text > .checklist {
+  order: 3;
+}
+
+.story__halves > .halves__text > .button {
+  order: 4;
+  justify-self: start;
+  margin-top: 0; /* the grid gap already separates it from the list */
+}
+
+.halves__media > .small {
+  margin-top: var(--space-3);
+  text-align: center;
+}
+
+/* The still while there is no video: the same framed window as the player (see .video-frame). */
+.story__still {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+}
+
+@media (min-width: 1024px) {
+  .story__halves > .halves__text {
+    display: block;
+  }
+
+  .story__halves > .halves__text > h2,
+  .story__halves > .halves__text > .checklist,
+  .story__halves > .halves__text > .button {
+    order: 0;
+  }
+
+  .story__halves > .halves__text > .checklist + .button {
+    margin-top: var(--space-7);
+  }
+
+  /* The window is the left column although it comes second in the markup. */
+  .story__halves > .halves__media {
+    order: -1;
+  }
+}
+
+/* --------------------------------------------------------- who this is for */
+
+/* The lines as a ruled list under the heading, then the booking button. */
+.checklist {
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--rule);
+}
+
+.checklist > li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+
+.checklist > li::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: currentColor;
+  transform: translateY(-0.15em);
+}
+
+.checklist + .button {
+  margin-top: var(--space-7);
+}
+
+/* The window for a video that is not recorded yet: a still in a white frame on the blue band, the
+   size and shape of the player that replaces it, with a small white label. */
+/* The frame both windows share: a white rounded frame with a soft shadow. .video-soon (the placeholder
+   on the blue band) pads its picture inside it; the story's player and still (.video-frame) use a white
+   border of the same width instead, so the clip and the markup stay as they are. --frame-w is the
+   outer width of the frame. */
+.video-soon,
+.video-frame {
+  --frame-w: min(100%, var(--media-max-w), max(calc(80svh * 9 / 16), 15rem));
+  border-radius: calc(var(--radius-media) + var(--space-3));
+  background-color: var(--color-white);
+  color: var(--color-black);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.18);
+}
+
+.video-soon {
+  position: relative;
+  width: var(--frame-w);
+  margin: 0 auto;
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+}
+
+/* Player and still: the frame is a white border (inner corners keep --radius-media), the thin
+   outline keeps it visible on the white band, and the play pill sits where the "video coming" label
+   sits in .video-soon. The border is added to the content box, so the picture is exactly 9:16. */
+.media-panel.video-frame,
+img.video-frame {
+  box-sizing: content-box;
+  width: calc(var(--frame-w) - 2 * var(--space-3));
+  border: var(--space-3) solid var(--color-white);
+  box-shadow: 0 0 0 1px var(--rule), 0 12px 32px -12px rgba(0, 0, 0, 0.18);
+}
+
+.media-panel.video-frame {
+  background-clip: padding-box;
+}
+
+.video-frame .media-panel__play {
+  left: var(--space-4);
+  bottom: var(--space-4);
+}
+
+.video-soon > img {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius-media);
+  object-fit: cover;
+}
+
+.video-soon__label {
+  position: absolute;
+  left: calc(var(--space-3) + var(--space-4));
+  bottom: calc(var(--space-3) + var(--space-4));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  max-width: calc(100% - 2 * (var(--space-3) + var(--space-4)));
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  background-color: var(--color-white);
+  color: var(--color-black);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.video-soon__label::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+/* ------------------------------------------------------------------ halves */
+
+/* .halves is the two-column layout of my story, who this is for and the questions. */
+
+.halves {
+  display: grid;
+  gap: var(--space-8);
+}
+
+@media (min-width: 1024px) {
+  .halves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .halves--centre {
+    align-items: center;
+  }
+
+  .halves__sticky {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-8));
+  }
+}
+
+.halves__text > h2 + .button {
+  margin-top: var(--space-6);
+}
+
+.halves__text > .label + h2 {
+  margin-top: var(--space-5);
+}
+
+.halves__media > .media-panel {
+  margin-inline: auto;
+}
+
+/* -------------------------------------------------------------------- FAQ */
+
+.faq {
+  border-top: 1px solid var(--rule);
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--rule);
+}
+
+.faq-item > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 3.5rem;
+  padding-block: var(--space-4);
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+
+.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item > summary::after {
+  content: "";
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.25rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+.faq-item[open] > summary::after {
+  transform: translateY(25%) rotate(-135deg);
+}
+
+@media (hover: hover) {
+  .faq-item > summary:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
+}
+
+.faq-item > :not(summary) {
+  max-width: var(--measure);
+  padding-bottom: var(--space-6);
+}
+
+/* ---------------------------------------------------------- booking strip */
+
+/* A short strip on the blue band: heading and one line left, the main action and the fallback
+   links right (under it on phones). The calendar area opens under the row once the visitor asks
+   for it, and the privacy line closes the strip. */
+.strip__row {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.strip__lead {
+  max-width: 36rem;
+  margin-top: var(--space-4);
+}
+
+.booking__price {
+  margin-top: var(--space-4);
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+
+.booking__price-lead {
+  display: block;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--fg-muted);
+}
+
+.strip__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+/* The contact form. White fields with black text on the blue band (they set their own background
+   and text colour; the surface stays the band's). Errors use the band's own black text, bold, with
+   a rule beside them, so they never rely on a colour alone. One column everywhere. */
+.form {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 32rem;
+}
+
+.form__field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.form__field > label {
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.form__field input,
+.form__field textarea {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  border-radius: var(--radius-tile);
+  background-color: var(--color-white);
+  color: var(--color-black);
+  font: inherit;
+  font-size: var(--fs-body);
+  line-height: 1.4;
+}
+
+.form__field textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+.form__field input[aria-invalid="true"] {
+  border: 2px solid var(--fg);
+}
+
+.form__error,
+.form__status {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.form__error {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--fg);
+}
+
+.form__status:empty {
+  display: none;
+}
+
+.form__status > a {
+  text-decoration: underline;
+}
+
+.form .button {
+  justify-self: start;
+}
+
+.form .button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.form__done {
+  max-width: 32rem;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* The spam trap: out of sight, out of the tab order and out of the accessibility tree
+   (aria-hidden and tabindex="-1" in the markup). Not display: none, so simple bots still fill it. */
+.form__trap {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.booking__tiktok > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+
+.booking__fallback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.meta-item__label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 400;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.meta-item > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+.booking__privacy {
+  max-width: 64rem;
+  margin-top: var(--space-7);
+}
+
+/* The reserved calendar area: once the visitor asks for the calendar it opens under the row, on
+   white. The fallback links stay. */
+.booking__calendar {
+  min-height: var(--calendar-min-h);
+  margin-top: var(--space-7);
+  padding: var(--space-5);
+  border-radius: var(--radius-tile);
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+.booking__loading {
+  color: var(--fg-muted);
+}
+
+/* While the calendar loads or shows, its own page says how to pick a time, so the strip's line
+   about it steps aside. */
+[data-booking-state="loading"] .strip__lead,
+[data-booking-state="ready"] .strip__lead,
+[data-booking-state="booked"] .strip__lead {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .strip__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+    align-items: start;
+    column-gap: var(--space-10);
+  }
+
+  .booking__calendar {
+    padding: var(--space-8);
+  }
+}
+
+/* ------------------------------------------------------------------ footer */
+
+/* On white: the section links and the contact links, then his name and the not-therapy note; a
+   legal row under a rule. */
+[data-section="footer"] {
+  padding-block: 0;
+}
+
+.foot__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-4);
+  padding-block: var(--space-8);
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+}
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .footer-links a:hover {
+    text-decoration: underline;
+  }
+}
+
+.foot__info {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--rule);
+}
+
+.foot__heading {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.foot__muted {
+  max-width: 30rem;
+  margin-top: var(--space-2);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+.foot__legal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block: var(--space-5) var(--space-8);
+  border-top: 1px solid var(--rule);
+  font-size: var(--fs-small);
+  color: var(--fg-muted);
+}
+
+.foot__legal-mid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-7);
+}
+
+.foot__legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+@media (min-width: 1024px) {
+  .foot__grid {
+    grid-template-columns: 1fr 1fr 2fr;
+    gap: var(--gap);
+    padding-block: var(--space-10);
+  }
+
+  .foot__info {
+    grid-column: auto;
+    flex-direction: row;
+    gap: var(--gap);
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .foot__block {
+    flex: 1 1 0;
+  }
+
+  .foot__legal {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: var(--space-5) var(--space-10);
+  }
+}
+
+/* ----------------------------------------------------------------- motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .button,
+  .media-panel__play {
+    transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease), transform 0.15s var(--ease);
+  }
+
+  .button::after {
+    transition: transform 0.2s var(--ease);
+  }
+
+  .faq-item > summary::after {
+    transition: transform 0.2s var(--ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .button:active,
+  .button:hover,
+  .button:hover::after {
+    transform: none;
+  }
+}

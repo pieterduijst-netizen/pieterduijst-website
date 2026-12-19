@@ -1,0 +1,182 @@
+{
+  "_note": "All changeable text, links and media for the page. Keys starting with an underscore are notes and are never rendered. Values for links and media (keys ending in link, url, src, poster, captions, video, image, portrait, tiktok) must be https:, mailto: or a relative path. The copy is written from Pieter's own words in his TikTok videos and needs his approval before launch: see _confirm.",
+
+  "_confirm": [
+    { "key": "story.paragraphs", "what": "The story as told on the page: grew up in Huizen (corrected by Pieter on 2026-12-18, not Haarlem), poor family, father was an alcoholic (his words, 2026-12-18) and died when he was ten, oldest of four, IT at 23 as a software engineer, director, European director, CEO more than once, the big house, fast car and pool, five children across two families, burnout at 42, twenty years in churches, then twenty years with spiritual teachers in India and America. Taken from his TikTok videos and the story video." },
+    { "key": "recognise.items", "what": "Who the page speaks to: truth-seekers who cannot find meaning in today's society. Rewritten on 2026-12-18 from Pieter's own spoken description (who am I, roles are not who you are, why am I here, what is my purpose)." },
+    { "key": "booking.privacyNotOpen", "what": "Privacy line next to the contact form while the calendar is not open: what is collected (name, email, message), that he and the person who runs the site can read it, that it is used only to reply about a call, that it is stored with Cloudflare and deleted after 12 months, deletion sooner by TikTok message, that to stop spam a scrambled form of the visitor's internet address is kept for a short time, and no health or sensitive details. Written by us; not checked against GDPR guidance. Also confirm he will really delete on request and that the 12 months is done in practice." },
+    { "key": "faq.items", "what": "Session length and number of months agreed after the intro call; that he can also coach in Dutch; that he does not follow up or chase people after a call that is not a fit; that coaching is by video only." },
+    { "key": "hero.portrait", "what": "Use of this close-up photo (from his old site) on the page." },
+    { "key": "offer.includes", "what": "That payment is agreed with him after the intro call and not taken on the page. Number of sessions and period must match the monthly rhythm once he sets the price." },
+    { "key": "booking.privacy", "what": "The same privacy line as above (including the spam sentence: a scrambled form of the visitor's internet address is kept for a short time), plus the Cal.com sentence once a booking link is set. Which details Cal.com collects (name, email, optional phone) depends on the Cal.com event settings. Wording not checked against GDPR guidance." },
+    { "key": "booking.form.sent", "what": "The confirmation after the form is sent says he will reply by email. Confirm he will, and how soon." },
+    { "key": "booking.notOpen", "what": "Shown only while no booking link is set: points visitors to TikTok messages. Confirm he reads and answers them." },
+    { "key": "footer.text", "what": "Not-therapy and see-your-doctor line. Legal wording not checked against Dutch or EU law." }
+  ],
+
+  "site": {
+    "lang": "en",
+    "name": "Pieter Duijst",
+    "url": "",
+    "title": "Pieter Duijst | 1-on-1 life coaching",
+    "description": "1-on-1 life coaching by video with Pieter Duijst. He had everything people chase, and it nearly broke him. The first call is free."
+  },
+
+  "contact": {
+    "_todo": "email: Pieter supplies an address meant for the site. Empty hides every email line. bookingLink: the Cal.com address, supplied later. Empty hides the 'Show available times' control and the direct booking link.",
+    "email": "",
+    "tiktok": "https://www.tiktok.com/@pduijst",
+    "bookingLink": ""
+  },
+
+  "analytics": {
+    "_todo": "Cloudflare Web Analytics site token, added after the first deploy. Empty means no analytics snippet.",
+    "token": ""
+  },
+
+  "cta": {
+    "_note": "The one label on every booking button: header, hero, who this is for, questions.",
+    "book": "Book a free intro call",
+    "_bookShortNote": "Shown instead of book in the header on narrow phones (under 400px), so his name fits beside it.",
+    "bookShort": "Book a call"
+  },
+
+  "videoError": "The video did not load.",
+
+  "hero": {
+    "headline": "Are you struggling to find meaning in your life?",
+    "subline": "Wondering who you are and why you are here?",
+    "_storyLabelNote": "The light second button beside the booking button; it scrolls to the story section.",
+    "storyLabel": "My story",
+    "portrait": "media/site/portrait-3.jpg",
+    "portraitAlt": "Pieter Duijst, smiling into the camera, close up"
+  },
+
+  "story": {
+    "label": "My story",
+    "heading": "This is my story",
+    "paragraphs": [
+      "I grew up in a poor family in Huizen. My father was an alcoholic, and he died when I was ten. I was the oldest of four children, and I promised myself that my own family would never go without.",
+      "So I worked. I started in IT at 23 as a software engineer and kept climbing: director, European director, and later CEO, more than once. I made good money. I had the big house, the fast car and the pool. I also had five children across two families, and far too little time for them.",
+      "At 42 I burned out. My body had been telling me to stop for years, and I had not listened. Somewhere along the way I had lost touch with my health, my family and my own values: honesty, care and integrity.",
+      "All that time I had been looking for the meaning of life. I spent twenty years in churches and did not find the answers there. After the burnout I spent another twenty years with spiritual teachers in India and America. I did not find the answers there either.",
+      "What I did find was myself. You can go from chasing money in business to chasing peace in India and still miss it. The answer is in the middle, and it is inside you. When you slow down, listen to your body and stay present, you start to feel who you are. I call that the I AM state: body, mind and spirit at rest together.",
+      "For me, the meaning of life turned out to be life itself: to enjoy it, without fear and without regret, and to share it with the people you love. It took me forty years to see that. If you are struggling with the same questions, I would like to help you look at them."
+    ],
+    "video": "/video/hero.mp4",
+    "_note": "The 44 second clip (media/video/hero.mp4) stands in here until the owner's new story video is made. The video value is a relative path so it works in local testing; a release build needs an https address in video. Clearing video shows the still in image in the same vertical window instead. poster, captions, videoLabel and playLabel belong to the clip.",
+    "poster": "media/site/hero-poster.jpg",
+    "captions": "media/site/hero.vtt",
+    "videoLabel": "Pieter Duijst tells his story in 44 seconds",
+    "playLabel": "Play (0:44)",
+    "image": "media/site/hero-poster.jpg",
+    "imageAlt": "Pieter Duijst, smiling into the camera in front of an old white building"
+  },
+
+  "recognise": {
+    "label": "Who this is for",
+    "heading": "Does this sound like you?",
+    "items": [
+      "You are looking for meaning in life, and you cannot find it in today's society.",
+      "You keep asking yourself: who am I, really? What am I?",
+      "Am I a father? A teacher? A CEO? Those are roles you play. They are not who you truly are.",
+      "You wonder why you are here, and what you are doing here.",
+      "You ask: what is the meaning of life? What is my purpose?",
+      "You are searching for answers. I can help you find them, through my own experience, my programs and my tools."
+    ],
+    "_videoNote": "The video for this section is not recorded yet. While video is empty the window shows poster with the videoSoon label. Setting an https address in video turns the window into a tap-to-play player; poster, captions, videoLabel and playLabel are used then (add the captions file to media/site/ before switching it on).",
+    "video": "",
+    "poster": "media/site/how-1.jpg",
+    "captions": "media/site/recognise.vtt",
+    "videoLabel": "Pieter Duijst on who this coaching is for",
+    "playLabel": "Play the video",
+    "videoSoon": "Video coming soon"
+  },
+
+  "offer": {
+    "_todo": "Pieter sets the price. The price line in the booking strip stays hidden until price, currency, sessions and period are all filled in. Example: price '1.200', currency 'EUR', sessions '8', period 'over 3 months'.",
+    "label": "Coaching with Pieter",
+    "heading": "1-on-1 coaching, month by month",
+    "description": "Monthly 1-on-1 video calls with me, 60 to 90 minutes each, about your life and what matters to you.",
+    "price": "",
+    "currency": "EUR",
+    "sessions": "",
+    "sessionsWord": "sessions",
+    "period": "",
+    "includes": [
+      "A free intro call first, so you can decide without pressure",
+      "Monthly video calls of 60 to 90 minutes, always with me",
+      "Payment is agreed with me after the intro call, not on this page"
+    ]
+  },
+
+  "testimonials": {
+    "_todo": "Only real, named people who agreed to be quoted. Each item: quote, name, role. While the list is empty the whole section is hidden. None are confirmed yet.",
+    "label": "In their words",
+    "heading": "What people say after working with me",
+    "items": []
+  },
+
+  "faq": {
+    "label": "Questions",
+    "heading": "Questions people ask",
+    "items": [
+      { "question": "How long does it take?", "answer": "The free intro call takes about 30 minutes. After that we meet once a month by video, for 60 to 90 minutes. How many months depends on you and on what you want to look at. We agree on that together after the intro call." },
+      { "question": "What language do we speak?", "answer": "English. I am Dutch, so if you prefer, we can talk in Dutch." },
+      { "question": "What if it is not a fit?", "answer": "Then we say so on the intro call, and that is the end of it. You pay nothing and I will not chase you. If I think someone else can help you better, I will tell you." },
+      { "question": "Is this therapy?", "answer": "No. Coaching is not therapy or medical treatment, and I am not a doctor or a psychologist. If you are struggling with your mental or physical health, please see your doctor first. Coaching can sit next to that care, but never in place of it." },
+      { "question": "Why not just watch your videos?", "answer": "Please do, they are free. In the videos I talk about my life. In coaching we talk about yours. I can listen, ask questions and help you look at your own situation, and a video cannot do that." },
+      { "question": "Do I need to be spiritual or religious?", "answer": "No. My spiritual path is part of my story, so I talk about it. But I will not ask you to believe anything. We start from your life as it is." },
+      { "question": "Where do we meet?", "answer": "By video call, so you can join from home or wherever you are. All you need is a phone or a computer and a quiet place." }
+    ]
+  },
+
+  "booking": {
+    "label": "Book your call",
+    "heading": "Pick a time to talk",
+    "text": "Choose a time for a free 30-minute video call with me. You get a confirmation by email with the link to the call, shown in your own time zone.",
+    "priceLead": "Coaching after the free intro call",
+    "privacy": "The form collects your name, email address and message. I read them, and the person who runs this website for me can also see them. I use them only to reply to you about a call. They are stored with Cloudflare and deleted after 12 months. If you want them deleted sooner, message me on TikTok. To stop spam, a scrambled form of your internet address is kept for a short time. Please do not share health or other sensitive details in the form. Nothing goes to Cal.com, the booking service I use, until you tap \"Show available times\". When you book a time, Cal.com receives your name, your email address and, if you like, a phone number. I use them only to plan our call and to reach you about it.",
+    "_privacyNotOpenNote": "Shown instead of privacy while no booking link is set (there is no \"Show available times\" button then).",
+    "privacyNotOpen": "The form collects your name, email address and message. I read them, and the person who runs this website for me can also see them. I use them only to reply to you about a call. They are stored with Cloudflare and deleted after 12 months. If you want them deleted sooner, message me on TikTok. To stop spam, a scrambled form of your internet address is kept for a short time. Please do not share health or other sensitive details in the form.",
+    "loadLabel": "Show available times",
+    "loading": "Loading available times.",
+    "timeout": "The calendar did not load. You can still book or reach me below.",
+    "directLabel": "Open the booking page",
+    "notOpen": "The online calendar is not open yet. Until then, you can reach me directly.",
+    "tiktokLabel": "Send me a message on TikTok",
+    "metaDirect": "Booking page",
+    "metaEmail": "Email",
+    "_formNote": "The contact form in the booking strip. Every word the form shows lives here: labels, the button, the confirmation and each error. The trap label is for the hidden spam trap and is never seen.",
+    "form": {
+      "label": "Contact form",
+      "labelName": "Your name",
+      "labelEmail": "Your email",
+      "labelMessage": "Message (optional)",
+      "trap": "Leave this field empty",
+      "send": "Send",
+      "sending": "Sending...",
+      "sent": "Thank you. I have your details and will reply to you by email.",
+      "failed": "Your message may not have gone through. What you typed is still here, so you can try again, or message me on TikTok:",
+      "rateLimited": "Too many messages were sent just now. Please try again later, or reach me on TikTok:",
+      "errorName": "Please enter your name (up to 100 characters).",
+      "errorEmail": "Please enter a valid email address.",
+      "errorMessage": "Your message is too long. Please keep it under 1,000 characters."
+    }
+  },
+
+  "footer": {
+    "text": "Coaching with Pieter Duijst is not therapy or medical treatment. If you have a health complaint, please see your doctor.",
+    "tiktokLabel": "TikTok @pduijst",
+    "tagline": "1-on-1 life coaching by video",
+    "noteHeading": "Please note",
+    "privacyLabel": "Privacy note on booking",
+    "copyright": "© Pieter Duijst"
+  },
+
+  "nav": {
+    "_note": "Header labels. The header links reuse the section labels below; these are only the phone menu button and the name of the link list.",
+    "label": "Sections of this page",
+    "menu": "Menu"
+  }
+}

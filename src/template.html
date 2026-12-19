@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="{{site.lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{site.title}}</title>
+  <meta name="description" content="{{site.description}}">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{site.title}}">
+  <meta property="og:description" content="{{site.description}}">
+  <meta name="twitter:title" content="{{site.title}}">
+  <meta name="twitter:description" content="{{site.description}}">
+{{#if site.url}}
+  <link rel="canonical" href="{{site.url}}">
+  <meta property="og:url" content="{{site.url}}">
+  <meta property="og:image" content="{{site.url}}{{hero.portrait}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{site.url}}{{hero.portrait}}">
+{{/if}}
+{{#unless site.url}}
+  <meta name="twitter:card" content="summary">
+{{/unless}}
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+{{#if analytics.token}}
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{analytics.token}}"}'></script>
+{{/if}}
+</head>
+<body class="no-js">
+
+<!-- One short page on two colours only: the blue of the hero band and white. Order: header, hero
+     (blue), my story (white), who this is for (blue), questions (white), the booking strip (blue),
+     footer (white). Every booking button (data-action="book") only scrolls to #booking. -->
+
+<!-- HEADER on white (DOM order is brand, booking pill, menu button, links, so Tab reaches the links
+     right after the menu button; the links are centred or in a panel by CSS): name as a tracked
+     wordmark left, section links centred, booking pill right. Under 1200px the links move into a
+     menu panel opened by the menu button (site.js); without scripts the button stays hidden and the
+     links show as a scrollable row under the bar. -->
+<header class="site-header">
+  <a class="site-header__brand" href="#hero">{{site.name}}</a>
+  <div class="site-header__end">
+    <!-- Under 440px the short label shows instead of the long one (display: none on the other, so the
+         link always has exactly one name, the one on screen). -->
+    <a class="button button--small" data-action="book" href="#booking"><span class="button__long">{{cta.book}}</span><span class="button__short">{{cta.bookShort}}</span></a>
+    <button type="button" class="menu-button" data-menu-toggle aria-controls="site-nav" aria-expanded="false" aria-label="{{nav.menu}}" hidden><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><path class="menu-button__open" d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="menu-button__close" d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <nav class="site-nav" id="site-nav" aria-label="{{nav.label}}">
+    <ul class="site-nav__list">
+      <li><a href="#story">{{story.label}}</a></li>
+      <li><a href="#recognise">{{recognise.label}}</a></li>
+      <li><a href="#faq">{{faq.label}}</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+
+{{#section hero band=tone}}
+<!-- HERO on the blue band. Its headline is the page's only h1. The hero is the first screen and
+     nothing more: from 1024px two zones in one row as tall as the screen under the header, his
+     portrait on the left (fading into the blue, loaded first) and the headline, the line and the
+     booking button to its right, centred up and down. Under 1024px the portrait is a cropped band on
+     top (fading into the blue), then the headline, the line and the button, all on the first screen
+     of a phone. There is no video in the hero. -->
+<section data-section="hero" class="band {{band}} hero" id="hero">
+{{#if hero.portrait}}
+  <img class="hero__portrait" src="{{hero.portrait}}" alt="{{hero.portraitAlt}}" width="920" height="920" decoding="async">
+{{/if}}
+  <div class="hero__text">
+    <h1 class="hero__title">{{hero.headline}}</h1>
+    <p class="lead">{{hero.subline}}</p>
+    <div class="hero__actions">
+      <a class="button" data-action="book" href="#booking">{{cta.book}}</a>
+{{#if story.paragraphs}}
+      <a class="button button--secondary" href="#story">{{hero.storyLabel}}</a>
+{{/if}}
+    </div>
+  </div>
+</section>
+{{/section}}
+
+{{#section story when=story.paragraphs band=white}}
+<!-- MY STORY on white, directly under the hero, the mirror image of who this is for: a vertical 9:16
+     window in a white frame on the left, the heading, the six story paragraphs as a list (the same
+     .checklist as who this is for) and a booking button on the right. The window is the tap-to-play
+     player once story.video is set; until then it is a still (story.image). The markup keeps the heading
+     first for screen readers; from 1024px the grid puts the media column on the left. Under 1024px the
+     order is the heading, the window, the list, then the button (the text column dissolves into the grid, see
+     .story__halves in the styles). -->
+<section data-section="story" class="band {{band}} story" id="story">
+  <div class="wrap halves halves--centre story__halves">
+    <div class="halves__text">
+      <h2>{{story.heading}}</h2>
+      <ul class="checklist">
+{{#each story.paragraphs}}
+        <li>{{.}}</li>
+{{/each}}
+      </ul>
+      <a class="button" data-action="book" href="#booking">{{cta.book}}</a>
+    </div>
+    <div class="halves__media">
+{{#if story.video}}
+      <div class="media-panel video-frame" data-video="story">
+        <!-- The story poster is a lazy image under a poster-less video: the browser loads it only near the
+             screen, and it works without scripts. The video is transparent until it plays. -->
+        <img src="{{story.poster}}" alt="" loading="lazy" decoding="async">
+        <video playsinline controls preload="none" aria-label="{{story.videoLabel}}">
+          <source src="{{story.video}}" type="video/mp4">
+          <track kind="captions" src="{{story.captions}}" srclang="en" label="English">
+        </video>
+        <button type="button" class="media-panel__play" data-video-play>{{story.playLabel}}</button>
+      </div>
+      <p class="small" data-video-error="story" hidden>{{videoError}}</p>
+{{/if}}
+{{#unless story.video}}
+      <img class="story__still video-frame" src="{{story.image}}" alt="{{story.imageAlt}}" width="720" height="1280" loading="lazy" decoding="async">
+{{/unless}}
+    </div>
+  </div>
+</section>
+{{/section}}
+
+{{#section recognise when=recognise.items band=tone}}
+<!-- WHO THIS IS FOR on the blue band: label, heading, the lines as a list and a booking button on the left; a
+     video window on the right. Until recognise.video is set the window shows recognise.poster with
+     a "video coming" label (video-soon). Once a path is set it becomes a tap-to-play player like the
+     story's, with no change here. -->
+<section data-section="recognise" class="band {{band}}" id="recognise">
+  <div class="wrap halves halves--centre">
+    <div class="halves__text">
+      <p class="label">{{recognise.label}}</p>
+      <h2>{{recognise.heading}}</h2>
+      <ul class="checklist">
+{{#each recognise.items}}
+        <li>{{.}}</li>
+{{/each}}
+      </ul>
+      <a class="button" data-action="book" href="#booking">{{cta.book}}</a>
+    </div>
+    <div class="halves__media">
+{{#if recognise.video}}
+      <div class="media-panel" data-video="recognise">
+        <img src="{{recognise.poster}}" alt="" loading="lazy" decoding="async">
+        <video playsinline controls preload="none" aria-label="{{recognise.videoLabel}}">
+          <source src="{{recognise.video}}" type="video/mp4">
+          <track kind="captions" src="{{recognise.captions}}" srclang="en" label="English">
+        </video>
+        <button type="button" class="media-panel__play" data-video-play>{{recognise.playLabel}}</button>
+      </div>
+      <p class="small" data-video-error="recognise" hidden>{{videoError}}</p>
+{{/if}}
+{{#unless recognise.video}}
+      <figure class="video-soon">
+        <img src="{{recognise.poster}}" alt="" aria-hidden="true" width="720" height="1080" loading="lazy" decoding="async">
+        <figcaption class="video-soon__label">{{recognise.videoSoon}}</figcaption>
+      </figure>
+{{/unless}}
+    </div>
+  </div>
+</section>
+{{/section}}
+
+{{#section faq when=faq.items band=white}}
+<!-- QUESTIONS on white: heading and a booking button left (sticky from 1024px), questions right. -->
+<section data-section="faq" class="band {{band}}" id="faq">
+  <div class="wrap halves">
+    <div class="halves__text halves__sticky">
+      <p class="label">{{faq.label}}</p>
+      <h2>{{faq.heading}}</h2>
+      <a class="button" data-action="book" href="#booking">{{cta.book}}</a>
+    </div>
+    <div class="faq">
+{{#each faq.items}}
+      <details class="faq-item">
+        <summary>{{question}}</summary>
+        <p>{{answer}}</p>
+      </details>
+{{/each}}
+    </div>
+  </div>
+</section>
+{{/section}}
+
+{{#section booking band=tone}}
+<!-- BOOKING STRIP on the blue band, the target of every booking button. Behaviour in src/site.js,
+     which stops without a word if one of the hooks below is missing. States: Idle, Loading, Ready,
+     TimedOut, Booked (data-booking-state on the section).
+     With a booking link: heading, short text, the "Show available times" control, the calendar area
+     under the row, and the direct link. Without one (today): the not-open line and no heading that
+     promises times to pick. In both cases the contact form is the first thing in the actions column
+     and the TikTok message link is a secondary link under it.
+     data-contact-form      the form (posts to /api/contact; src/site.js takes over the submit)
+     data-form-error        one line per field, hidden until the receiver names that field
+     data-form-status       the line for outcomes (sending failed, try later); role="status"
+     data-form-done         the confirmation, shown in place of the form once it is stored
+     data-booking-tiktok    the secondary TikTok link; the script reuses its address in failure messages
+     data-booking-load      the "Show available times" control; only with a booking link
+     data-booking-calendar  reserved calendar area, hidden until the tap
+     data-booking-loading   loading message inside it, hidden until the tap
+     data-booking-fallback  always visible: direct link, email, and the timeout line
+     data-booking-timeout   the "did not load" line, hidden until the timeout
+     data-booking-direct    the direct link to the booking page
+     The price line shows only when the offer is complete. -->
+<section data-section="booking" class="band {{band}} strip" id="booking">
+  <div class="wrap">
+    <div class="strip__row">
+      <div class="strip__text">
+{{#if contact.bookingLink}}
+        <h2 class="strip__title">{{booking.heading}}</h2>
+        <p class="strip__lead">{{booking.text}}</p>
+        <p class="booking__privacy small" data-booking-privacy id="privacy">{{booking.privacy}}</p>
+{{/if}}
+{{#unless contact.bookingLink}}
+        <h2 class="strip__title">{{booking.label}}</h2>
+        <p class="strip__lead">{{booking.notOpen}}</p>
+        <p class="booking__privacy small" data-booking-privacy id="privacy">{{booking.privacyNotOpen}}</p>
+{{/unless}}
+{{#if offer.price}}{{#if offer.currency}}{{#if offer.sessions}}{{#if offer.period}}
+        <p class="booking__price"><span class="booking__price-lead">{{booking.priceLead}}</span> {{offer.currency}} {{offer.price}}</p>
+{{/if}}{{/if}}{{/if}}{{/if}}
+      </div>
+      <div class="strip__actions">
+        <p class="form__done" data-form-done tabindex="-1" role="status" hidden>{{booking.form.sent}}</p>
+        <form class="form" method="post" action="/api/contact" data-contact-form aria-label="{{booking.form.label}}" data-text-sending="{{booking.form.sending}}" data-text-failed="{{booking.form.failed}}" data-text-rate-limited="{{booking.form.rateLimited}}" data-text-error-name="{{booking.form.errorName}}" data-text-error-email="{{booking.form.errorEmail}}" data-text-error-message="{{booking.form.errorMessage}}">
+          <div class="form__field">
+            <label for="contact-name">{{booking.form.labelName}}</label>
+            <input id="contact-name" name="name" type="text" required maxlength="100" autocomplete="name" aria-describedby="contact-name-error">
+            <p class="form__error" id="contact-name-error" data-form-error="name" hidden></p>
+          </div>
+          <div class="form__field">
+            <label for="contact-email">{{booking.form.labelEmail}}</label>
+            <input id="contact-email" name="email" type="email" required maxlength="254" autocomplete="email" aria-describedby="contact-email-error">
+            <p class="form__error" id="contact-email-error" data-form-error="email" hidden></p>
+          </div>
+          <div class="form__field">
+            <label for="contact-message">{{booking.form.labelMessage}}</label>
+            <textarea id="contact-message" name="message" rows="4" maxlength="1000" aria-describedby="contact-message-error"></textarea>
+            <p class="form__error" id="contact-message-error" data-form-error="message" hidden></p>
+          </div>
+          <div class="form__trap" aria-hidden="true">
+            <label for="contact-hp-x">{{booking.form.trap}}</label>
+            <input id="contact-hp-x" name="hp_x" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true">
+          </div>
+          <button type="submit" class="button">{{booking.form.send}}</button>
+          <p class="form__status" data-form-status role="status"></p>
+        </form>
+{{#if contact.bookingLink}}
+        <button type="button" class="button" data-booking-load>{{booking.loadLabel}}</button>
+{{/if}}
+{{#if contact.tiktok}}
+        <p class="booking__tiktok"><a href="{{contact.tiktok}}" data-booking-tiktok>{{booking.tiktokLabel}}</a></p>
+{{/if}}
+        <div class="booking__fallback" data-booking-fallback>
+          <p class="meta-item" data-booking-timeout hidden>{{booking.timeout}}</p>
+{{#if contact.bookingLink}}
+          <p class="meta-item"><span class="meta-item__label">{{booking.metaDirect}}</span> <a href="{{contact.bookingLink}}" data-booking-direct>{{booking.directLabel}}</a></p>
+{{/if}}
+{{#if contact.email}}
+          <p class="meta-item"><span class="meta-item__label">{{booking.metaEmail}}</span> <a href="mailto:{{contact.email}}">{{contact.email}}</a></p>
+{{/if}}
+        </div>
+      </div>
+    </div>
+    <div class="booking__calendar" data-booking-calendar hidden>
+      <p class="booking__loading" data-booking-loading hidden>{{booking.loading}}</p>
+    </div>
+  </div>
+</section>
+{{/section}}
+
+</main>
+
+{{#section footer band=white}}
+<!-- FOOTER on white: two link lists (the sections, then email and TikTok when set), his name and
+     tagline, the not-therapy note, and a legal row. -->
+<footer data-section="footer" class="band {{band}}" id="footer">
+  <div class="wrap">
+    <div class="foot__grid">
+      <ul class="footer-links">
+        <li><a href="#story">{{story.label}}</a></li>
+        <li><a href="#recognise">{{recognise.label}}</a></li>
+        <li><a href="#faq">{{faq.label}}</a></li>
+        <li><a href="#booking">{{booking.label}}</a></li>
+      </ul>
+      <ul class="footer-links">
+{{#if contact.email}}
+        <li><a href="mailto:{{contact.email}}">{{contact.email}}</a></li>
+{{/if}}
+{{#if contact.tiktok}}
+        <li><a href="{{contact.tiktok}}">{{footer.tiktokLabel}}</a></li>
+{{/if}}
+      </ul>
+      <div class="foot__info">
+        <div class="foot__block">
+          <p class="foot__heading">{{site.name}}</p>
+          <p class="foot__muted">{{footer.tagline}}</p>
+        </div>
+        <div class="foot__block">
+          <p class="foot__heading">{{footer.noteHeading}}</p>
+          <p class="foot__muted">{{footer.text}}</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot__legal">
+      <div class="foot__legal-mid">
+        <a href="#privacy">{{footer.privacyLabel}}</a>
+        <p>{{footer.copyright}}</p>
+      </div>
+{{#if contact.tiktok}}
+      <a class="foot__social" href="{{contact.tiktok}}">{{footer.tiktokLabel}}</a>
+{{/if}}
+    </div>
+  </div>
+</footer>
+{{/section}}
+
+</body>
+</html>
