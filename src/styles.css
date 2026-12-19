@@ -28,7 +28,8 @@
    The hero is the first screen and nothing else: the portrait and the words. From 1024px they
    sit in two zones in one row as tall as the screen under the header (portrait left, headline,
    line and button to its right); under 1024px they stack (portrait band on top, then the
-   words). There is no video in the hero.
+   words). Once hero.video is set, his clip in a 9:16 player takes the portrait's place (see
+   "hero video" at the end).
    My story comes right under it, on white, the mirror image of who this is for: from 1024px a 9:16
    window in a white frame on the left (the player once story.video is set, a still until then) and
    the heading, the six paragraphs as a list and the booking button on the right; under 1024px the heading, the window, the list, then the button.
@@ -748,7 +749,8 @@ html.menu-open {
    across the top (cropped, fading into the blue at the bottom, his whole face in view), then the
    headline, the line and the booking button. All of it fits on the first screen of a 390 x 844
    phone, so the band is sized by the screen's height (under half of it, about as tall as it is
-   wide on a phone). From 768px it is a centred square instead. There is no video in the hero. */
+   wide on a phone). From 768px it is a centred square instead. With hero.video set, the clip replaces the
+   portrait (see "hero video" at the end). */
 .hero {
   display: flex;
   flex-direction: column;
@@ -1490,5 +1492,47 @@ img.video-frame {
   .button:hover,
   .button:hover::after {
     transform: none;
+  }
+}
+
+/* ------------------------------------------------------------ hero video */
+
+/* Once hero.video is set, his clip takes the portrait's place in the same white-framed 9:16 player as
+   the story. Under 1024px the words come first (with room above them, as there is no portrait band)
+   and the player sits under them; from 1024px the player is centred in the left column and the words
+   sit on the right, as with the portrait. */
+.hero__media {
+  order: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero__media + .hero__text {
+  order: 1;
+  margin-top: var(--space-8);
+}
+
+.hero__media > .small {
+  margin-top: var(--space-3);
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .hero__media {
+    grid-column: 1;
+    grid-row: 1;
+    order: 0;
+    padding-left: max(var(--gutter), (100vw - var(--container)) / 2);
+  }
+
+  .hero__media > .video-frame {
+    --frame-w: min(100%, var(--media-max-w), calc((100svh - var(--header-h)) * 0.82 * 9 / 16));
+  }
+
+  .hero__media + .hero__text {
+    grid-row: 1;
+    margin-top: 0;
   }
 }

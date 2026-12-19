@@ -335,6 +335,7 @@ test('https:, mailto: and relative link and media values are accepted', () => {
     c.contact.bookingLink = 'https://cal.com/pieter/intro';
     c.contact.tiktok = 'https://www.tiktok.com/@pduijst';
     c.story.video = 'https://pub-123.r2.dev/story.mp4';
+    c.hero.video = 'https://pub-123.r2.dev/hero-meaning.mp4';
     c.recognise.video = 'https://pub-123.r2.dev/recognise.mp4';
     c.story.image = 'media/site/hero-poster.jpg';
     c.contact.email = 'pieter@example.com';
@@ -432,12 +433,12 @@ test('the real project builds from the real content file', () => {
 
 // --- fix 1: release mode ----------------------------------------------------
 
-const httpsVideos = (c) => { c.story.video = 'https://video.example/story.mp4'; };
+const httpsVideos = (c) => { c.story.video = 'https://video.example/story.mp4'; c.hero.video = 'https://video.example/hero-meaning.mp4'; };
 
 test('release: a video address that is not https: fails and names the key', () => {
   const root = makeRoot();
   try {
-    assert.throws(() => build({ root, outDir: join(root, 'dist'), release: true }), (e) => /story\.video/.test(e.message) && /https/.test(e.message) && !/hero\.video/.test(e.message));
+    assert.throws(() => build({ root, outDir: join(root, 'dist'), release: true }), (e) => /story\.video/.test(e.message) && /hero\.video/.test(e.message) && /https/.test(e.message));
     assert.ok(!existsSync(join(root, 'dist/index.html')), 'nothing is written when the release check fails');
     // the normal build is unchanged
     assert.doesNotThrow(() => build({ root, outDir: join(root, 'dist') }));
@@ -459,7 +460,7 @@ test('story video off: no warning about the unused story poster and captions; wi
 test('release: an empty story.video is not an error (only a set, non-https value is)', () => {
   const root = makeRoot();
   try {
-    writeFileSync(join(root, 'content/content.json'), JSON.stringify(withContent((c) => { c.story.video = ''; })));
+    writeFileSync(join(root, 'content/content.json'), JSON.stringify(withContent((c) => { httpsVideos(c); c.story.video = ''; })));
     assert.doesNotThrow(() => build({ root, outDir: join(root, 'dist'), release: true }));
     assert.ok(!existsSync(join(root, 'dist/media/site/story-poster.jpg')) && !existsSync(join(root, 'dist/media/site/story.vtt')));
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -550,7 +551,9 @@ test('the real project ships exactly the media its page uses', () => {
     assert.ok(!shipped.some((f) => /story-poster|story\.vtt/.test(f)), 'the old story poster and captions (not the page clip) are not shipped');
     if (baseContent.story.video !== '') for (const f of [baseContent.story.poster, baseContent.story.captions]) assert.ok(shipped.includes(f), `${f} is shipped while the story video is on`);
     if (baseContent.recognise.video === '') assert.ok(!shipped.some((f) => /recognise\.vtt/.test(f)), 'recognise captions stay out while its video is off');
-    for (const f of [baseContent.hero.portrait, baseContent.recognise.poster, baseContent.story.image]) assert.ok(shipped.includes(f), `${f} is shipped`);
+    // With the hero clip on, its poster takes the portrait's place (the portrait is then only the share image, used once site.url is set).
+    const heroPicture = baseContent.hero.video ? baseContent.hero.poster : baseContent.hero.portrait;
+    for (const f of [heroPicture, baseContent.recognise.poster, baseContent.story.image]) assert.ok(shipped.includes(f), `${f} is shipped`);
     for (const f of ['statement.jpg', 'closing.jpg', 'facts-1.jpg', 'call-wide.jpg', 'videos.jpg']) assert.ok(!shipped.includes(`media/site/${f}`), `${f} (only a removed section used it) is not shipped`);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });

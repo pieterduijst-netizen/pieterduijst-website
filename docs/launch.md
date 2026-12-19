@@ -231,7 +231,7 @@ Still needed from Pieter:
 Still needed from Benjamin (each step needs his yes at the time, with a plain description of what it
 does and whether it can be undone):
 
-- Creating the R2 bucket, turning on its public address and uploading the videos (the two that exist now, and the "who this is for" video once it is recorded).
+- Creating the R2 bucket, turning on its public address and uploading the videos (the three that exist now: `hero-meaning.mp4` for the hero, and the story clip; and the "who this is for" video once it is recorded). Then set `hero.video` and `story.video` to their https addresses for the release build.
 - The preview deploy, and later the live deploy. Both now go through the contact form receiver in `receiver/`, in the fixed order under "Contact form receiver" below (not `cf deploy ./dist`, which only works for a site with no Worker).
 - Creating the D1 database for the contact form, on the Cloudflare account he chooses, and setting the salt secret.
 - Adding the live address in Cloudflare Web Analytics and putting the site token in

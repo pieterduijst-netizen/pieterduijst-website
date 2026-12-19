@@ -341,10 +341,14 @@ export function build({ root = ROOT, outDir = join(root, 'dist'), release = fals
       }
     } else if (Array.isArray(node)) node.forEach((v) => checkPaths(v, key));
     else if (node && typeof node === 'object') {
-      // A block whose video is switched off (empty) does not use its poster and captions.
+      // A block whose video is switched off (empty) does not use its poster and captions; one whose
+      // video is on does not show its still (image, or the hero portrait) unless the page names it
+      // elsewhere (the portrait is the share image once site.url is set).
       const videoOff = typeof node.video === 'string' && node.video.trim() === '';
+      const videoOn = typeof node.video === 'string' && node.video.trim() !== '';
       for (const [k, v] of Object.entries(node)) {
         if (k.startsWith('_') || (videoOff && (k === 'poster' || k === 'captions'))) continue;
+        if (videoOn && (k === 'image' || k === 'portrait') && typeof v === 'string' && !html.includes(v.trim())) continue;
         checkPaths(v, k);
       }
     }
