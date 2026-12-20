@@ -899,6 +899,19 @@ html.menu-open {
   order: 3;
 }
 
+/* Link to Pieter's book (a PDF in his Google Drive), between the list and the button. */
+.story__halves > .halves__text > .story__book {
+  order: 3;
+  margin: 0;
+  font-weight: 600;
+}
+
+.story__halves > .halves__text > .story__book a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .story__halves > .halves__text > .button {
   order: 4;
   justify-self: start;
@@ -926,12 +939,18 @@ html.menu-open {
 
   .story__halves > .halves__text > h2,
   .story__halves > .halves__text > .checklist,
+  .story__halves > .halves__text > .story__book,
   .story__halves > .halves__text > .button {
     order: 0;
   }
 
-  .story__halves > .halves__text > .checklist + .button {
+  .story__halves > .halves__text > .checklist + .button,
+  .story__halves > .halves__text > .story__book + .button {
     margin-top: var(--space-7);
+  }
+
+  .story__halves > .halves__text > .checklist + .story__book {
+    margin-top: var(--space-5);
   }
 
   /* The window is the left column although it comes second in the markup. */

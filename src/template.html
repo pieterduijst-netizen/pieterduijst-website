@@ -117,6 +117,9 @@
         <li>{{.}}</li>
 {{/each}}
       </ul>
+{{#if story.bookLink}}
+      <p class="story__book"><a href="{{story.bookLink}}" target="_blank" rel="noopener">{{story.bookLabel}}</a></p>
+{{/if}}
       <a class="button" data-action="book" href="#booking">{{cta.book}}</a>
     </div>
     <div class="halves__media">

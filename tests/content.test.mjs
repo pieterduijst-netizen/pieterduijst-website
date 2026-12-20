@@ -643,7 +643,8 @@ const checkStoryText = (state, story) => {
   assert.equal((text.match(/<ul class="checklist">/g) || []).length, 1, `${state}: one checklist in the text column`);
   assert.ok(!/<details|<summary|bigword/.test(story), `${state}: nothing to open in the story`);
   assert.ok(text.indexOf('</ul>') < text.indexOf('data-action="book"'), `${state}: the booking button comes after the list`);
-  assert.match(text, new RegExp(`</ul>\\s*<a class="button" data-action="book" href="#booking">${content.cta.book}</a>\\s*</div>\\s*$`), `${state}: the same booking button as who this is for, last in the text column`);
+  assert.match(text, new RegExp(`</ul>\\s*(<p class="story__book"><a href="[^"]+" target="_blank" rel="noopener">[^<]+</a></p>\\s*)?<a class="button" data-action="book" href="#booking">${content.cta.book}</a>\\s*</div>\\s*$`), `${state}: the same booking button as who this is for, last in the text column`);
+  if (content.story.bookLink) assert.ok(text.includes('class="story__book"'), `${state}: the book link sits between the list and the button`);
   assert.ok(!/<ul|data-action/.test(media), `${state}: no list or button in the media column`);
   return { text, media };
 };
