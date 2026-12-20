@@ -98,6 +98,14 @@ Notes for Pieter:
 
 ## Contact form receiver
 
+**Status 2026-12-20: live** at https://pieter-receiver.pieterduijst.workers.dev/ (Pieter's own
+Cloudflare account; Pieter decides everything from here on). D1 `pieter-receiver`
+(id `faa5a3e5-430f-4873-bb8e-8004b5219e88`), `CONTACT_SALT` set as a secret (value never written
+down), videos in the R2 bucket `pieter-videos` at `https://pub-7512fb4c6115419eb572249c72949b61.r2.dev/`.
+One test message was sent and deleted. Still open: the domain `pieterduijst.com` (nameservers at the
+registrar must point to `kiki.ns.cloudflare.com` and `sage.ns.cloudflare.com`), then a custom domain
+on the Worker.
+
 The booking strip has a contact form. It posts to `/api/contact`, which is answered by a small Worker
 with a D1 database (folder `receiver/`). The Worker also serves the built page, so the live site is
 deployed from `receiver/`, not with `cf deploy ./dist`. Checked locally on 2026-12-18 (see
