@@ -457,7 +457,7 @@ test('AE3: with every video element removed, headline, story text, recognise lin
 
 test('R4: the story text tells the story of the story video', () => {
   const story = textOf(section(STATES.default, 'story'));
-  for (const fact of [/poor family/i, /burn(ed|t) out at 42|burnout at 42|at 42/i, /five children/i, /church/i, /India/i, /inside/i, /meaning of life/i, /life itself/i]) {
+  for (const fact of [/dysfunctional family/i, /alcoholic father/i, /CEO/, /at a cost/i, /church/i, /India/i, /inside/i, /meaning of life/i, /life itself/i]) {
     assert.match(story, fact);
   }
 });
@@ -502,13 +502,12 @@ test('header and footer link only to ids that are on the page, and to every sect
   }
 });
 
-test('the story gives childhood in Huizen, a poor family and burnout at 42', () => {
+test('the story gives his childhood with an alcoholic father, and the price of success (Pieter text, 2026-12-20)', () => {
   const t = textOf(section(STATES.default, 'story'));
-  assert.match(t, /Huizen/);
   assert.doesNotMatch(STATES.default, /Haarlem/);
-  assert.match(t, /poor/i);
-  assert.match(t, /burned out|burnout/i);
-  assert.match(t, /\b42\b/);
+  assert.match(t, /alcoholic father/i);
+  assert.match(t, /\b10 years old\b/);
+  assert.match(t, /lost touch with my health/i);
 });
 
 test('the questions say what the plan says: a free intro call, then monthly calls of 60 to 90 minutes', () => {
@@ -639,8 +638,8 @@ const checkStoryText = (state, story) => {
   assert.equal(content.story.label, 'My story', 'the menu label stays short');
   assert.ok(!('words' in content.story), 'the story words are gone from the content');
   const items = [...text.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => decode(m[1]));
-  assert.deepEqual(items, content.story.paragraphs, `${state}: the six paragraphs, word for word, one list item each`);
-  assert.equal(items.length, 6, 'six paragraphs');
+  assert.deepEqual(items, content.story.paragraphs, `${state}: the paragraphs, word for word, one list item each`);
+  assert.equal(items.length, content.story.paragraphs.length, 'one list item per paragraph');
   assert.equal((text.match(/<ul class="checklist">/g) || []).length, 1, `${state}: one checklist in the text column`);
   assert.ok(!/<details|<summary|bigword/.test(story), `${state}: nothing to open in the story`);
   assert.ok(text.indexOf('</ul>') < text.indexOf('data-action="book"'), `${state}: the booking button comes after the list`);

@@ -62,11 +62,12 @@
     "label": "My story",
     "heading": "This is my story",
     "paragraphs": [
-      "I grew up in a poor family in Huizen. My father was an alcoholic, and he died when I was ten. I was the oldest of four children, and I promised myself that my own family would never go without.",
-      "So I worked. I started in IT at 23 as a software engineer and kept climbing: director, European director, and later CEO, more than once. I made good money. I had the big house, the fast car and the pool. I also had five children across two families, and far too little time for them.",
-      "At 42 I burned out. My body had been telling me to stop for years, and I had not listened. Somewhere along the way I had lost touch with my health, my family and my own values: honesty, care and integrity.",
-      "All that time I had been looking for the meaning of life. I spent twenty years in churches and did not find the answers there. After the burnout I spent another twenty years with spiritual teachers in India and America. I did not find the answers there either.",
-      "What I did find was myself. You can go from chasing money in business to chasing peace in India and still miss it. The answer is in the middle, and it is inside you. When you slow down, listen to your body and stay present, you start to feel who you are. I call that the I AM state: body, mind and spirit at rest together.",
+      "I grew up in a dysfunctional family with an alcoholic father that died when I was 10 years old. It formed me to be different and get rich.",
+      "My career enabled me to make serious money and to develop my personality to reach the level of CEO in multiple companies.",
+      "The success came at a cost: I had lost touch with my health, my family and my own values: honesty, care and integrity.",
+      "It was time to look inward for the meaning of life. Twenty years in churches and another twenty years with spiritual teachers in India and America, did not make me find the answers.",
+      "What I did find was myself. You can go from chasing money in business to chasing peace in India and still miss it. The answers are inside you.",
+      "When you slow down, listen to your body and stay present, you start to feel who you are. I call that the I AM state: body, mind and spirit whole.",
       "For me, the meaning of life turned out to be life itself: to enjoy it, without fear and without regret, and to share it with the people you love. It took me forty years to see that. If you are struggling with the same questions, I would like to help you look at them."
     ],
     "video": "https://pub-7512fb4c6115419eb572249c72949b61.r2.dev/hero.mp4",
@@ -83,11 +84,10 @@
     "label": "Who this is for",
     "heading": "Does this sound like you?",
     "items": [
-      "You are looking for meaning in life, and you cannot find it in today's society.",
-      "You keep asking yourself: who am I, really? What am I?",
-      "Am I a father? A teacher? A CEO? Those are roles you play. They are not who you truly are.",
-      "You wonder why you are here, and what you are doing here.",
-      "You ask: what is the meaning of life? What is my purpose?",
+      "You are looking for meaning in life, and you cannot find it.",
+      "You keep asking yourself: who am I? What am I?",
+      "Why am I here.",
+      "What is my purpose?",
       "You are searching for answers. I can help you find them, through my own experience, my programs and my tools."
     ],
     "_videoNote": "The video for this section is not recorded yet. While video is empty the window shows poster with the videoSoon label. Setting an https address in video turns the window into a tap-to-play player; poster, captions, videoLabel and playLabel are used then (add the captions file to media/site/ before switching it on).",
