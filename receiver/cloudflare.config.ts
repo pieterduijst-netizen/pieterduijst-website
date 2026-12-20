@@ -24,6 +24,8 @@ export default defineConfig({
 			CONTACT_SALT: bindings.secret(),
 			// The built page, so requests outside /api/ that reach the Worker get the normal static answer (plan KTD2).
 			ASSETS: bindings.assets(),
+			// Mail to Pieter for each new form message; can only send to his verified Gmail address.
+			MAIL: bindings.sendEmail({ destinationAddress: "pieterduijst@gmail.com" }),
 		},
 		assets: { runWorkerFirst: ["/api/*"] },
 		// Logging on so database errors are noticed (R4); invocation logs and traces off so request details

@@ -585,3 +585,27 @@ describe("routing", () => {
 		expect((await send(valid)).status).toBe(429);
 	});
 });
+
+describe("mail to Pieter", () => {
+	it("a stored message sends one mail to Pieter with the visitor as reply-to; a trapped post sends none", async () => {
+		const mail = { send: vi.fn(async () => ({ messageId: "m1" })) };
+		expect((await send(valid, { env: testEnv({ MAIL: mail }) })).status).toBe(200);
+		expect(mail.send).toHaveBeenCalledTimes(1);
+		const msg = (mail.send.mock.calls[0] as unknown as [Record<string, any>])[0];
+		expect(msg.to).toBe("pieterduijst@gmail.com");
+		expect(msg.replyTo).toBe(valid.email);
+		expect(msg.from.email).toBe("website@pieterduijst.com");
+		expect(msg.subject).toContain(valid.name);
+		expect(msg.text).toContain(valid.message);
+		await send({ ...valid, hp_x: "x" }, { env: testEnv({ MAIL: mail }), ip: "198.51.100.9" });
+		expect(mail.send).toHaveBeenCalledTimes(1);
+	});
+
+	it("a failing mail still stores the message and thanks the visitor", async () => {
+		const mail = { send: vi.fn(async () => { throw Object.assign(new Error("nope"), { code: "E_X" }); }) };
+		const r = await send(valid, { env: testEnv({ MAIL: mail }) });
+		expect(r.status).toBe(200);
+		const { results } = await db.prepare("SELECT count(*) AS n FROM submissions").all<{ n: number }>();
+		expect(results[0].n).toBe(1);
+	});
+});

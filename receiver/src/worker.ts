@@ -5,7 +5,29 @@
 // without personal data (only a fixed error class); HTML pages contain fixed text only, never a submitted value.
 import { contact } from "../../content/content.json";
 
-export type Env = { DB: D1Database; CONTACT_SALT?: string; ASSETS: Fetcher };
+export type Env = { DB: D1Database; CONTACT_SALT?: string; ASSETS: Fetcher; MAIL?: SendEmail };
+
+// Sender for the notification mail; must be on the Email Routing domain. The binding itself only
+// allows Pieter's verified address as recipient (cloudflare.config.ts).
+const NOTIFY_FROM = { email: "website@pieterduijst.com", name: "Pieter Duijst website" };
+const NOTIFY_TO = "pieterduijst@gmail.com";
+
+// Tell Pieter a message arrived. The submission is already stored, so a failed mail only logs:
+// the visitor still gets "thank you" and nothing is lost. Trapped (likely bot) posts send no mail.
+async function notify(env: Env, input: { name: string; email: string; message: string }): Promise<void> {
+	if (!env.MAIL) return;
+	try {
+		await env.MAIL.send({
+			from: NOTIFY_FROM,
+			to: NOTIFY_TO,
+			replyTo: input.email,
+			subject: `Website message from ${input.name}`,
+			text: `New message from the contact form on your website.\n\nName: ${input.name}\nEmail: ${input.email}\n\nMessage:\n${input.message || "(no message)"}\n\nReply to this email to answer ${input.name} directly.\n`,
+		});
+	} catch (e) {
+		log("error", "notify_failed", { error: e instanceof Error && "code" in e ? String((e as { code: unknown }).code) : "unknown" });
+	}
+}
 
 // Limits in one place (plan KTD6, KTD8).
 export const PER_SENDER_PER_HOUR = 3;
@@ -332,6 +354,7 @@ async function contactForm(req: Request, env: Env, now: number): Promise<Outcome
 				.bind(new Date(now).toISOString(), input.name, input.email, input.message, trapped ? 1 : 0)
 				.run(),
 		);
+		if (!trapped) await notify(env, input);
 		return { status: 200 };
 	} catch (e) {
 		if (!(e instanceof DbError)) throw e;
