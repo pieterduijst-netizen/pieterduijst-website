@@ -19,7 +19,7 @@ export default defineConfig({
 		previewUrls: false,
 		env: {
 			// Submissions and the per-sender counter. Local copy only; the database on Cloudflare is not created yet.
-			DB: bindings.d1({ name: "pieter-receiver", dev: { remote: false } }),
+			DB: bindings.d1({ name: "pieter-receiver", id: "faa5a3e5-430f-4873-bb8e-8004b5219e88", dev: { remote: false } }),
 			// Salt for hashing the sender address (plan KTD5, KTD10). Locally read from .dev.vars; on Cloudflare a secret.
 			CONTACT_SALT: bindings.secret(),
 			// The built page, so requests outside /api/ that reach the Worker get the normal static answer (plan KTD2).

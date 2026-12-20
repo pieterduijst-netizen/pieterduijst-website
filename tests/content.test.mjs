@@ -45,7 +45,7 @@ const empty = (c) => {
 const STATES = { default: page(withContent(empty)), full: page(withContent(full)) };
 // The story plays the 44 second clip for now (relative path, local testing). The tests of its player
 // markup run on a clone with it set; STORY_OFF is the clone with story.video emptied, which shows a still.
-const STORY_VIDEO = '/video/hero.mp4';
+const STORY_VIDEO = 'https://pub-7512fb4c6115419eb572249c72949b61.r2.dev/hero.mp4';
 const storyOnContent = withContent((c) => { empty(c); c.story.video = STORY_VIDEO; });
 const STORY_ON = page(storyOnContent);
 const storyOffContent = withContent((c) => { empty(c); c.story.video = ''; });
@@ -600,7 +600,7 @@ test('posters are the agreed files', () => {
 // --- the story video ----------------------------------------------------------
 
 test('story video: the 44 second clip stands in, with its poster, captions and labels, and a truthful note', () => {
-  assert.equal(content.story.video, '/video/hero.mp4');
+  assert.equal(content.story.video, 'https://pub-7512fb4c6115419eb572249c72949b61.r2.dev/hero.mp4');
   assert.match(content.story._note, /44 second/i);
   assert.match(content.story._note, /stands in/i);
   assert.match(content.story._note, /new story video/i);
@@ -847,7 +847,7 @@ test('form: the privacy line says what is collected, who reads it, why, where it
     const note = textOf(m[1]);
     assert.match(note, /collects your name, email address and message/i, `${state}: what is collected`);
     assert.match(note, /I read them/i, `${state}: Pieter reads it`);
-    assert.match(note, /person who runs this website for me can also see them/i, `${state}: the person who runs the site has access`);
+    assert.match(note, /Only I read them/i, `${state}: only Pieter has access`);
     assert.match(note, /only to reply to you about a call/i, `${state}: purpose`);
     assert.match(note, /stored with Cloudflare/i, `${state}: where it is kept`);
     assert.match(note, /deleted after 12 months/i, `${state}: retention`);

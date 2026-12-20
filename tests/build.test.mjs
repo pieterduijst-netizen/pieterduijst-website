@@ -22,6 +22,7 @@ baseContent.site.url = '';
 baseContent.analytics.token = '';
 // The story plays the 44 second clip for now; a relative path is fine for a local build.
 baseContent.story.video = '/video/hero.mp4';
+baseContent.hero.video = '/video/hero-meaning.mp4';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const withContent = (fn) => { const c = clone(baseContent); fn(c); return c; };
