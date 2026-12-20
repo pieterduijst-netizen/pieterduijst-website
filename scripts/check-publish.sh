@@ -58,6 +58,8 @@ while IFS= read -r rel; do
   ok=0
   case "$rel" in
     index.html | styles.css | site.js | favicon.svg) ok=1 ;;
+    */*.pdf) ok=0 ;;
+    *.pdf) ok=1 ;; # the book PDF linked from the story, at the root only
     fonts/*/* | media/site/*/*) ok=0 ;;
     fonts/*.woff2 | fonts/*.woff | fonts/*.ttf | fonts/*.otf) ok=1 ;;
     fonts/OFL* | fonts/LICENSE* | fonts/LICENCE* | fonts/COPYING* | fonts/AUTHORS*) ok=1 ;;

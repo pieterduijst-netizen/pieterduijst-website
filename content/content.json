@@ -69,9 +69,9 @@
       "What I did find was myself. You can go from chasing money in business to chasing peace in India and still miss it. The answers are inside you.",
       "Now that I found answers and did years of inner work, I live a truly abundant life full of health, love and joy."
     ],
-    "bookLink": "https://drive.google.com/file/d/0BypB0UKVQiPQblRYSmx2WFJYVmx4elRINVR6OHJDMDRkamVZ/view?usp=sharing&resourcekey=0-4fq-yKtZdCX3TRarbq-P0w",
+    "bookLink": "/buddha-at-work.pdf",
     "bookLabel": "Read my book Buddha @ Work (PDF)",
-    "_bookNote": "Link to Pieter's PDF in his Google Drive (shared as anyone with the link). Empty bookLink hides the line.",
+    "_bookNote": "Pieter's book, served from the site itself: the build copies media/downloads/buddha-at-work.pdf to /buddha-at-work.pdf. Empty bookLink hides the line.",
     "video": "https://pub-7512fb4c6115419eb572249c72949b61.r2.dev/hero.mp4",
     "_note": "The 44 second clip (media/video/hero.mp4) stands in here until the owner's new story video is made. The video value is a relative path so it works in local testing; a release build needs an https address in video. Clearing video shows the still in image in the same vertical window instead. poster, captions, videoLabel and playLabel belong to the clip.",
     "poster": "media/site/hero-poster.jpg",

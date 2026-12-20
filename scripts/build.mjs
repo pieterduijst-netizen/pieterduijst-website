@@ -320,6 +320,16 @@ export function build({ root = ROOT, outDir = join(root, 'dist'), release = fals
     else warnings.push(`src/${file} is missing; the page is built without it`);
   }
 
+  // A downloadable PDF linked from the story (story.bookLink = "/name.pdf") is copied from
+  // media/downloads/ to the root of the build. Nothing else in media/downloads/ is ever copied.
+  const bookLink = content?.story?.bookLink;
+  if (typeof bookLink === 'string' && /^\/[a-z0-9][a-z0-9-]*\.pdf$/.test(bookLink)) {
+    const name = bookLink.slice(1);
+    const from = join(root, 'media/downloads', name);
+    if (existsSync(from)) copyFileSync(from, join(outDir, name));
+    else warnings.push(`media/downloads/${name} is missing; the book link points nowhere`);
+  }
+
   const fontsDir = join(root, 'src/fonts');
   if (existsSync(fontsDir)) {
     copyAllowed(fontsDir, join(outDir, 'fonts'), (n) => FONT_EXT.has(extname(n).toLowerCase()) || (FONT_LICENCE.test(n) && ['', '.txt', '.md'].includes(extname(n).toLowerCase())), warnings, 'src/fonts');
