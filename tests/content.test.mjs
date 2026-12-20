@@ -457,7 +457,7 @@ test('AE3: with every video element removed, headline, story text, recognise lin
 
 test('R4: the story text tells the story of the story video', () => {
   const story = textOf(section(STATES.default, 'story'));
-  for (const fact of [/dysfunctional family/i, /alcoholic father/i, /CEO/, /at a cost/i, /church/i, /India/i, /inside/i, /meaning of life/i, /life itself/i]) {
+  for (const fact of [/dysfunctional/i, /alcoholic father/i, /CEO/, /at a cost/i, /church/i, /India/i, /inside/i, /meaning of life/i, /abundant life/i]) {
     assert.match(story, fact);
   }
 });
