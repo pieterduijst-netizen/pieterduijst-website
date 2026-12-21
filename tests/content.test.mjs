@@ -45,7 +45,7 @@ const empty = (c) => {
 const STATES = { default: page(withContent(empty)), full: page(withContent(full)) };
 // The story plays the 44 second clip for now (relative path, local testing). The tests of its player
 // markup run on a clone with it set; STORY_OFF is the clone with story.video emptied, which shows a still.
-const STORY_VIDEO = 'https://pub-7512fb4c6115419eb572249c72949b61.r2.dev/hero.mp4';
+const STORY_VIDEO = 'https://pub-7512fb4c6115419eb572249c72949b61.r2.dev/story-beach.mp4';
 const storyOnContent = withContent((c) => { empty(c); c.story.video = STORY_VIDEO; });
 const STORY_ON = page(storyOnContent);
 const storyOffContent = withContent((c) => { empty(c); c.story.video = ''; });
@@ -319,7 +319,9 @@ const referencedCaptions = (html) => [...new Set([...html.matchAll(/<track\b[^>]
 test('R20: every caption file the built page references makes no listed health or result claim', () => {
   for (const [state, html] of Object.entries(STATES)) {
     const files = referencedCaptions(html);
-    assert.deepEqual(files, [content.story.captions.replace('media/site/', '')], `${state}: the page references the story clip's captions and nothing else`);
+    // The story video has no captions yet (story.captions is empty); once it has, the page references them and nothing else.
+    const expected = content.story.captions ? [content.story.captions.replace('media/site/', '')] : [];
+    assert.deepEqual(files, expected, `${state}: the page references the story clip's captions (if any) and nothing else`);
     assert.deepEqual(captionHits(files), [], `${state}: a referenced caption file makes a listed claim`);
   }
   assert.deepEqual(referencedCaptions(STORY_OFF), [], 'with the story video off the page references no captions');
@@ -338,10 +340,12 @@ test('R20: the caption check fails when a referenced caption file contains a ban
 });
 
 test('R20: the check follows the page: with the story or recognise video on it scans their captions, with them off it does not', () => {
-  assert.ok(referencedCaptions(STORY_ON).includes('hero.vtt'));
+  const storyVtt = content.story.captions.replace('media/site/', '');
+  if (storyVtt) assert.ok(referencedCaptions(STORY_ON).includes(storyVtt));
+  else assert.deepEqual(referencedCaptions(STORY_ON), [], 'the story video has no captions yet, so none are referenced');
   assert.ok(referencedCaptions(RECOGNISE_ON).includes('recognise.vtt'));
-  assert.ok(referencedCaptions(ALL_ON).includes('recognise.vtt') && referencedCaptions(ALL_ON).includes('hero.vtt'));
-  assert.ok(!referencedCaptions(STORY_OFF).includes('hero.vtt'));
+  assert.ok(referencedCaptions(ALL_ON).includes('recognise.vtt') && (!storyVtt || referencedCaptions(ALL_ON).includes(storyVtt)));
+  if (storyVtt) assert.ok(!referencedCaptions(STORY_OFF).includes(storyVtt));
   assert.ok(!referencedCaptions(STORY_OFF).includes('recognise.vtt'));
   assert.ok(!referencedCaptions(STATES.default).includes('recognise.vtt'));
 });
@@ -571,12 +575,17 @@ test('R5: each video is tap-to-play: no autoplay, preload none, playsinline, pos
     assert.match(inner, new RegExp(`<img src="${posterRe}" alt="" loading="lazy"`), `${id} poster is a lazy image`);
     assert.match(video[2], new RegExp(`<source src="${c[id].video}" type="video/mp4">`));
     const track = video[2].match(/<track\b([^>]*)>/);
-    assert.ok(track, `${id}: captions track`);
-    assert.match(track[1], /kind="captions"/);
-    assert.match(track[1], /srclang="en"/);
-    // No `default`: a default track is fetched before any tap. site.js switches the captions on at the tap.
-    assert.ok(!/\bdefault\b/.test(track[1]), `${id}: track is not default, so captions are not fetched before the tap`);
-    assert.match(track[1], new RegExp(`src="${c[id].captions.replace(/\./g, '\\.')}"`));
+    if (!c[id].captions) {
+      // A video without captions yet (the new story video, 2026-12-21): no track at all, never an empty src.
+      assert.ok(!track, `${id}: no captions track while it has no captions`);
+    } else {
+      assert.ok(track, `${id}: captions track`);
+      assert.match(track[1], /kind="captions"/);
+      assert.match(track[1], /srclang="en"/);
+      // No `default`: a default track is fetched before any tap. site.js switches the captions on at the tap.
+      assert.ok(!/\bdefault\b/.test(track[1]), `${id}: track is not default, so captions are not fetched before the tap`);
+      assert.match(track[1], new RegExp(`src="${c[id].captions.replace(/\./g, '\\.')}"`));
+    }
     const play = inner.match(/<button\b([^>]*)>([\s\S]*?)<\/button>/);
     assert.ok(play, `${id}: play button`);
     assert.match(play[1], /type="button"/);
@@ -591,27 +600,23 @@ test('R5: each video is tap-to-play: no autoplay, preload none, playsinline, pos
 
 test('posters are the agreed files', () => {
   // The story player is a vertical 9:16 window, so its poster and its still are the 720 x 1280 clip poster.
-  assert.equal(content.story.poster, 'media/site/hero-poster.jpg');
+  assert.equal(content.story.poster, 'media/site/story-beach-poster.jpg');
   assert.equal(content.story.image, 'media/site/hero-poster.jpg');
   assert.equal(content.recognise.poster, 'media/site/how-1.jpg');
 });
 
 // --- the story video ----------------------------------------------------------
 
-test('story video: the 44 second clip stands in, with its poster, captions and labels, and a truthful note', () => {
-  assert.equal(content.story.video, 'https://pub-7512fb4c6115419eb572249c72949b61.r2.dev/hero.mp4');
-  assert.match(content.story._note, /44 second/i);
-  assert.match(content.story._note, /stands in/i);
-  assert.match(content.story._note, /new story video/i);
-  assert.match(content.story._note, /relative path/i);
-  assert.match(content.story._note, /https/i);
-  assert.ok(!/switched off/i.test(content.story._note), 'the note no longer says the video is off');
-  assert.equal(content.story.poster, 'media/site/hero-poster.jpg');
-  assert.equal(content.story.captions, 'media/site/hero.vtt');
-  assert.equal(content.story.videoLabel, 'Pieter Duijst tells his story in 44 seconds');
-  assert.equal(content.story.playLabel, 'Play (0:44)');
-  for (const f of [content.story.poster, content.story.captions, content.story.image]) assert.ok(existsSync(join(ROOT, f)), `${f} exists`);
-  assert.ok(existsSync(join(ROOT, 'media/video/hero.mp4')), 'the clip exists');
+test('story video: Pieter\'s beach video (2026-12-21), with its poster and labels, no captions yet, and a truthful note', () => {
+  assert.equal(content.story.video, 'https://pub-7512fb4c6115419eb572249c72949b61.r2.dev/story-beach.mp4');
+  assert.match(content.story._note, /story-beach\.mp4/);
+  assert.match(content.story._note, /no captions yet/i);
+  assert.equal(content.story.poster, 'media/site/story-beach-poster.jpg');
+  assert.equal(content.story.captions, '');
+  assert.equal(content.story.videoLabel, 'Pieter Duijst tells his story on the beach, 4 minutes');
+  assert.equal(content.story.playLabel, 'Play (3:59)');
+  for (const f of [content.story.poster, content.story.image]) assert.ok(existsSync(join(ROOT, f)), `${f} exists`);
+  assert.ok(existsSync(join(ROOT, 'media/video/story-beach.mp4')), 'the video exists');
   assert.ok(content.story.imageAlt.length > 20, 'the still has a real description');
 });
 
@@ -656,7 +661,8 @@ test('story video on (as shipped): the text column holds the heading, the list a
     assert.match(media, /^<div class="halves__media">\s*<div class="media-panel video-frame" data-video="story">/, `${state}: the player (in the shared white frame) is the first thing in the media column`);
     assert.match(media, new RegExp(`<img src="${content.story.poster.replace(/\./g, '\\.')}" alt="" loading="lazy"`));
     assert.match(media, new RegExp(`<source src="${STORY_VIDEO}" type="video/mp4">`));
-    assert.match(media, /<track kind="captions" src="media\/site\/hero\.vtt" srclang="en"/);
+    if (content.story.captions) assert.match(media, new RegExp(`<track kind="captions" src="${content.story.captions.replace(/\./g, '\\.')}" srclang="en"`));
+    else assert.ok(!media.includes('<track'), `${state}: no captions track until the story video has captions`);
     assert.match(media, new RegExp(`<button type="button" class="media-panel__play" data-video-play>${content.story.playLabel.replace(/[()]/g, '\\$&')}</button>`));
     assert.match(media, new RegExp(`aria-label="${content.story.videoLabel}"`));
     assert.match(media, /<p class="small" data-video-error="story" hidden>/);

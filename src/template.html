@@ -130,7 +130,9 @@
         <img src="{{story.poster}}" alt="" loading="lazy" decoding="async">
         <video playsinline controls preload="none" aria-label="{{story.videoLabel}}">
           <source src="{{story.video}}" type="video/mp4">
+{{#if story.captions}}
           <track kind="captions" src="{{story.captions}}" srclang="en" label="English">
+{{/if}}
         </video>
         <button type="button" class="media-panel__play" data-video-play>{{story.playLabel}}</button>
       </div>

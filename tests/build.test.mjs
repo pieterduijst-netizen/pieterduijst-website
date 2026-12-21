@@ -23,6 +23,10 @@ baseContent.analytics.token = '';
 // The story plays the 44 second clip for now; a relative path is fine for a local build.
 baseContent.story.video = '/video/hero.mp4';
 baseContent.hero.video = '/video/hero-meaning.mp4';
+// The build mechanics are tested with the fixture's poster and captions for the story clip; the
+// shipped story video (no captions yet) is checked in content.test.mjs.
+baseContent.story.poster = 'media/site/hero-poster.jpg';
+baseContent.story.captions = 'media/site/hero.vtt';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const withContent = (fn) => { const c = clone(baseContent); fn(c); return c; };
@@ -550,11 +554,13 @@ test('the real project ships exactly the media its page uses', () => {
     assert.deepEqual(shipped, used);
     assert.ok(!shipped.some((f) => /portrait-1\./.test(f)), 'portrait-1 (the same frame as the hero poster) is not shipped');
     assert.ok(!shipped.some((f) => /story-poster|story\.vtt/.test(f)), 'the old story poster and captions (not the page clip) are not shipped');
-    if (baseContent.story.video !== '') for (const f of [baseContent.story.poster, baseContent.story.captions]) assert.ok(shipped.includes(f), `${f} is shipped while the story video is on`);
+    const realStory = JSON.parse(readFileSync(join(ROOT, 'content/content.json'), 'utf8')).story;
+    if (realStory.video !== '') for (const f of [realStory.poster, realStory.captions].filter(Boolean)) assert.ok(shipped.includes(f), `${f} is shipped while the story video is on`);
     if (baseContent.recognise.video === '') assert.ok(!shipped.some((f) => /recognise\.vtt/.test(f)), 'recognise captions stay out while its video is off');
     // With the hero clip on, its poster takes the portrait's place (the portrait is then only the share image, used once site.url is set).
     const heroPicture = baseContent.hero.video ? baseContent.hero.poster : baseContent.hero.portrait;
-    for (const f of [heroPicture, baseContent.recognise.poster, baseContent.story.image]) assert.ok(shipped.includes(f), `${f} is shipped`);
+    // The story still (story.image) shows only while the story video is off.
+    for (const f of [heroPicture, baseContent.recognise.poster, ...(realStory.video ? [realStory.poster] : [realStory.image])]) assert.ok(shipped.includes(f), `${f} is shipped`);
     for (const f of ['statement.jpg', 'closing.jpg', 'facts-1.jpg', 'call-wide.jpg', 'videos.jpg']) assert.ok(!shipped.includes(`media/site/${f}`), `${f} (only a removed section used it) is not shipped`);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });
