@@ -230,7 +230,7 @@ test('hero with the clip off: the portrait, then the headline, line and booking 
 });
 
 test('the hero clip keys are in the content and its files exist', () => {
-  assert.deepEqual(Object.keys(content.hero).filter((k) => !k.startsWith('_')).sort(), ['captions', 'headline', 'playLabel', 'portrait', 'portraitAlt', 'poster', 'storyLabel', 'subline', 'video', 'videoLabel']);
+  assert.deepEqual(Object.keys(content.hero).filter((k) => !k.startsWith('_')).sort(), ['captions', 'facebookLink', 'headline', 'instagramLink', 'linkedinLink', 'playLabel', 'portrait', 'portraitAlt', 'poster', 'storyLabel', 'subline', 'video', 'videoLabel']);
   assert.ok(existsSync(join(ROOT, content.hero.poster)), 'the hero poster exists');
   if (content.hero.video.startsWith('/video/')) assert.ok(existsSync(join(ROOT, 'media', content.hero.video)), 'the hero clip exists in media/video/');
   if (content.hero.captions) assert.ok(existsSync(join(ROOT, content.hero.captions)), 'the hero captions exist');
