@@ -2,7 +2,7 @@
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "../migrations/0001_contact.sql?raw";
-import worker, { DAILY_CEILING, handle } from "../src/worker.ts";
+import worker, { DAILY_CEILING, handle, looksLikeAd } from "../src/worker.ts";
 
 const db = (env as unknown as { DB: D1Database }).DB;
 const SALT = "test-salt-for-the-contact-receiver-0123456789";
@@ -13,13 +13,21 @@ const HOUR = 3_600_000;
 const IP = "203.0.113.7";
 
 const assets = { fetch: vi.fn(async () => new Response("<!doctype html><p>static</p>", { status: 404, headers: { "content-type": "text/html" } })) };
-const testEnv = (extra: Record<string, unknown> = {}) => ({ DB: db, CONTACT_SALT: SALT, ASSETS: assets, ...extra });
+const testEnv = (extra: Record<string, unknown> = {}) => ({ DB: db, CONTACT_SALT: SALT, TURNSTILE_SECRET: "test-secret", ASSETS: assets, ...extra });
 
-const valid = { name: "Anna", email: "anna@example.com", message: "I would like to talk." };
+const valid = { name: "Anna", email: "anna@example.com", message: "I would like to talk.", "cf-turnstile-response": "good" };
+
+// Stand-in for Cloudflare's siteverify: only the token "good" passes.
+let verdict: Record<string, unknown> = {};
+const siteverify = async (_url: unknown, init?: RequestInit) => {
+	const token = new URLSearchParams(String(init?.body)).get("response");
+	return Response.json({ success: token === "good", action: "contact", hostname: "pieterduijst.com", ...verdict });
+};
 
 type Opts = { json?: boolean; ip?: string | null; env?: unknown; now?: number; method?: string; path?: string; headers?: Record<string, string>; raw?: BodyInit };
 
 async function send(fields: Record<string, unknown> = valid, o: Opts = {}) {
+	fields = { "cf-turnstile-response": "good", ...fields };
 	const headers: Record<string, string> = { ...o.headers };
 	const json = o.json ?? true;
 	headers["content-type"] = json ? "application/json" : "application/x-www-form-urlencoded";
@@ -62,6 +70,8 @@ function brokenDb(failOn: RegExp, message = `D1_ERROR: constraint failed for ${v
 }
 
 beforeEach(async () => {
+	verdict = {};
+	vi.spyOn(globalThis, "fetch").mockImplementation(siteverify as never);
 	const statements = schema
 		.split(";")
 		.map((s) => s.replace(/--.*$/gm, "").trim())
@@ -607,5 +617,53 @@ describe("mail to Pieter", () => {
 		expect(r.status).toBe(200);
 		const { results } = await db.prepare("SELECT count(*) AS n FROM submissions").all<{ n: number }>();
 		expect(results[0].n).toBe(1);
+	});
+});
+
+describe("Turnstile and the ad filter", () => {
+	const mail = () => ({ send: vi.fn(async () => ({})) });
+
+	it("a missing, wrong, foreign or other-form token is refused; nothing is stored, mailed or counted", async () => {
+		const MAIL = mail();
+		for (const [token, v] of [["", {}], ["bad", {}], ["x".repeat(2049), {}], ["good", { hostname: "evil.example" }], ["good", { action: "login" }]] as const) {
+			verdict = v;
+			const r = await send({ ...valid, "cf-turnstile-response": token }, { env: testEnv({ MAIL }) });
+			expect(r.status).toBe(403);
+			expect(r.data).toEqual({ ok: false, error: "check_failed" });
+		}
+		expect(await count("submissions")).toBe(0);
+		expect(await count("rate_limits")).toBe(0);
+		expect(MAIL.send).not.toHaveBeenCalled();
+	});
+
+	it("no answer from Cloudflare refuses the post, and a missing secret gives 503", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+		expect((await send()).data.error).toBe("check_failed");
+		expect((await send(valid, { env: testEnv({ TURNSTILE_SECRET: undefined }) })).status).toBe(503);
+		expect(await count("submissions")).toBe(0);
+	});
+
+	it("a plain post without the check gets a page with TikTok", async () => {
+		const r = await send({ ...valid, "cf-turnstile-response": "" }, { json: false });
+		expect(r.status).toBe(403);
+		expect(r.text).toContain("you are human");
+		expect(r.text).toContain("tiktok.com");
+	});
+
+	it("an ordinary message is mailed; an ad is stored with trapped = 2, not mailed, and the sender sees success", async () => {
+		const MAIL = mail();
+		await send(valid, { env: testEnv({ MAIL }) });
+		expect(MAIL.send).toHaveBeenCalledOnce();
+		const r = await send({ ...valid, message: "Look at https://example.com" }, { env: testEnv({ MAIL }) });
+		expect(r.data).toEqual({ ok: true });
+		expect(MAIL.send).toHaveBeenCalledOnce();
+		expect((await rows()).map((x) => x.trapped)).toEqual([0, 2]);
+	});
+
+	it("tells ads from people", () => {
+		const ad = (message: string, name = "Anna") => looksLikeAd({ name, message });
+		for (const m of ["<a href=x>y</a>", "see www.example.com", "We offer customized SEO services", "Are you looking for more traffic right now?", "1xbet welcome", "best online casino"]) expect(ad(m), m).toBe(true);
+		for (const m of ["", "I lost my savings at the casino and gambling took over my life.", "I run an SEO company and feel empty.", "Saw pieterduijst.com on TikTok. What is the price?", "I need more time for my family.", "Ik wil graag een gesprek."]) expect(ad(m), m).toBe(false);
 	});
 });

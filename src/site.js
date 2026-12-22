@@ -25,8 +25,8 @@
 // With the script, the submit is taken over: the button is disabled while it sends, the body goes
 // as JSON to the form's own relative address, and every outcome is shown. Success replaces the form
 // with the confirmation; {ok:false,error:'invalid',field} puts a line next to that field;
-// 'rate_limited' says to try later; anything else, a network failure or an answer that is not the
-// expected JSON (the static preview answers 405) says it was not sent. The failure messages carry
+// 'rate_limited' says to try later; 'check_failed' says the Turnstile check is not finished;
+// anything else, a network failure or an answer that is not the expected JSON (the static preview answers 405) says it was not sent. The failure messages carry
 // the TikTok link. Typed values are never cleared on failure. Every message is written with
 // textContent, never as markup. All wording comes from data-text-* attributes set from content.json.
 // Cal.com embed API used (help pages "Embed Events", "UTM Parameter Tracking in Embeds",
@@ -311,6 +311,8 @@
     var FIELDS = ['name', 'email', 'message'];
     var sendLabel = button.textContent;
     var sending = false;
+    var check = form.querySelector('[data-form-check]'); // the Turnstile check; it adds its answer to the form
+    var CHECK_FIELD = 'cf-turnstile-response';
 
     function text(name) { return form.getAttribute('data-text-' + name) || ''; }
 
@@ -360,6 +362,11 @@
       return true;
     }
 
+    /** An answer of the check works once, so ask for a new one after every try. */
+    function renewCheck() {
+      try { if (check && window.turnstile) window.turnstile.reset(); } catch (e) { /* the next try says the check is not finished */ }
+    }
+
     function finish() {
       sending = false;
       button.disabled = false;
@@ -379,6 +386,9 @@
       } else if (data && data.ok === false && data.error === 'rate_limited') {
         say(text('rate-limited'), true);
         reveal(status);
+      } else if (data && data.ok === false && data.error === 'check_failed') {
+        say(text('check-failed'), true);
+        reveal(status);
       } else {
         say(text('failed'), true);
         reveal(status);
@@ -388,12 +398,19 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (sending) return; // a second submit while one is in progress does nothing
-      sending = true;
       clearMessages();
+      var answer = form.elements[CHECK_FIELD];
+      if (check && !(answer && answer.value)) {
+        say(text('check-failed'), true);
+        reveal(status);
+        return;
+      }
+      sending = true;
       var body = {};
       ['name', 'email', 'message', 'hp_x'].forEach(function (name) {
         body[name] = form.elements[name] ? form.elements[name].value : '';
       });
+      if (answer) body[CHECK_FIELD] = answer.value;
       button.disabled = true;
       button.textContent = text('sending');
       fetch(form.getAttribute('action'), {
@@ -409,8 +426,10 @@
       ).then(function (result) {
         finish();
         show(result);
+        renewCheck();
       }).catch(function () {
         finish();
+        renewCheck();
         say(text('failed'), true);
         reveal(status);
       });

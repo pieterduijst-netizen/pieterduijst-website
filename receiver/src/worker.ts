@@ -1,11 +1,13 @@
 // Contact form receiver (plan U1). The Worker runs first only for /api/*; all other requests are the static page.
 // POST /api/contact takes {name, email, message, hp_x} as JSON (page script, JSON answers) or as a plain form post (HTML answers).
 // hp_x is the hidden trap field: when filled the post is still stored, marked trapped = 1.
+// Every post must carry a Cloudflare Turnstile token (the "are you human" check); without a good one nothing is stored.
+// Messages that look like advertising (looksLikeAd) are stored, marked trapped = 2, and not mailed.
 // Rules: all SQL uses ? and .bind(); the salt is a secret; all state (limits) lives in D1; every database error is logged
 // without personal data (only a fixed error class); HTML pages contain fixed text only, never a submitted value.
 import { contact } from "../../content/content.json";
 
-export type Env = { DB: D1Database; CONTACT_SALT?: string; ASSETS: Fetcher; MAIL?: SendEmail };
+export type Env = { DB: D1Database; CONTACT_SALT?: string; TURNSTILE_SECRET?: string; ASSETS: Fetcher; MAIL?: SendEmail };
 
 // Sender for the notification mail; must be on the Email Routing domain. The binding itself only
 // allows Pieter's verified address as recipient (cloudflare.config.ts).
@@ -45,10 +47,41 @@ const ROUTE = "/api/contact";
 const TIKTOK = typeof contact?.tiktok === "string" && contact.tiktok.startsWith("https://") ? contact.tiktok : "";
 
 type Field = "name" | "email" | "message";
+// ---------- spam checks ----------
+
+// Turnstile: the action set on the page's widget, and the only addresses a token may come from.
+const TURNSTILE_ACTION = "contact";
+const TURNSTILE_HOSTS = new Set(["pieterduijst.com", "www.pieterduijst.com", "pieter-receiver.pieterduijst.workers.dev"]);
+const TOKEN_FIELD = "cf-turnstile-response";
+
+// Asks Cloudflare whether the token is good. Any doubt (no answer, wrong page, used token) counts as no.
+async function isHuman(token: string, secret: string, ip: string): Promise<boolean> {
+	if (!token || token.length > 2048) return false;
+	try {
+		const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+			method: "POST",
+			body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+			signal: AbortSignal.timeout(10_000),
+		});
+		if (!res.ok) throw new Error("siteverify status");
+		const r = (await res.json()) as { success?: boolean; action?: string; hostname?: string };
+		return r.success === true && r.action === TURNSTILE_ACTION && TURNSTILE_HOSTS.has(r.hostname ?? "");
+	} catch {
+		log("error", "turnstile_unreachable");
+		return false;
+	}
+}
+
+// Web links, and phrases only advertisers use. Single words such as "casino", "SEO" or "gambling" are left out on
+// purpose: someone asking for coaching may well write them.
+const LINK = /https?:\/\/|\bwww\.|<a\s|\[url/i;
+const AD_PHRASES = /\b(1xbet|1win|mostbet|online casinos?|casino ?(bonus|reviews?)|free spins|sports betting|viagra|cialis|backlinks?|guest posts?|seo (services?|agency|packages?)|(website|targeted|more) (traffic|visitors))\b/i;
+export const looksLikeAd = (i: { name: string; message: string }): boolean => LINK.test(`${i.name}\n${i.message}`) || AD_PHRASES.test(`${i.name}\n${i.message}`);
+
 type Outcome =
 	| { status: 200; error?: undefined }
 	| { status: 400; error: "invalid"; field: Field }
-	| { status: 403; error: "forbidden" }
+	| { status: 403; error: "forbidden" | "check_failed" }
 	| { status: 413; error: "too_large" }
 	| { status: 429; error: "rate_limited" }
 	| { status: 500; error: "failed" }
@@ -102,6 +135,9 @@ function respond(o: Outcome, wantsJson: boolean): Response {
 			return page(200, "Thank you", ["Your message has arrived. Pieter will get back to you."], false);
 		case 400:
 			return page(400, "Please check the form", [FIELD_TEXT[o.field], "Go back to the form to fix it; what you typed is still there."], false);
+		case 403:
+			if (o.error === "check_failed") return page(403, "Please try again", ["The check that you are human did not finish. Go back to the form and try again; what you typed is still there."], true);
+			return page(403, "Your message did not go through", ["Sorry, your message did not go through."], true);
 		case 413:
 			return page(413, "Please check the form", ["What you sent is too long.", "Go back to the form and shorten your message."], false);
 		case 429:
@@ -146,7 +182,7 @@ async function readCapped(req: Request): Promise<Uint8Array> {
 async function parseFields(bytes: Uint8Array, contentType: string, wantsJson: boolean): Promise<Record<string, string>> {
 	const pick = (get: (k: string) => unknown) => {
 		const out: Record<string, string> = {};
-		for (const k of ["name", "email", "message", "hp_x"]) {
+		for (const k of ["name", "email", "message", "hp_x", TOKEN_FIELD]) {
 			const v = get(k);
 			out[k] = typeof v === "string" ? v : "";
 		}
@@ -293,6 +329,11 @@ async function contactForm(req: Request, env: Env, now: number): Promise<Outcome
 		log("error", "config_error", { reason: salt ? "salt_too_short" : "salt_missing" });
 		return { status: 503, error: "unavailable" };
 	}
+	const secret = env.TURNSTILE_SECRET ?? "";
+	if (!secret) {
+		log("error", "config_error", { reason: "turnstile_secret_missing" });
+		return { status: 503, error: "unavailable" };
+	}
 	// Only Cloudflare's own header is trusted for the address (plan KTD5).
 	const ip = req.headers.get("cf-connecting-ip");
 	if (!ip) {
@@ -317,9 +358,17 @@ async function contactForm(req: Request, env: Env, now: number): Promise<Outcome
 	const input = validate(fields);
 	if (typeof input === "string") return { status: 400, error: "invalid", field: input };
 
+	// Before the counters, so a failed check never uses up a real visitor's tries.
+	if (!(await isHuman(fields[TOKEN_FIELD], secret, ip))) {
+		log("info", "turnstile_refused");
+		return { status: 403, error: "check_failed" };
+	}
+
 	// Trap field filled: likely a bot, but stored (marked) like any other post so no real person is lost (plan KTD7, revised).
 	const trapped = fields.hp_x.trim() !== "";
 	if (trapped) log("info", "trap_filled");
+	const ad = !trapped && looksLikeAd(input);
+	if (ad) log("info", "ad_held");
 
 	const hour = Math.floor(now / HOUR_MS);
 	const raised: string[] = [];
@@ -351,10 +400,10 @@ async function contactForm(req: Request, env: Env, now: number): Promise<Outcome
 
 		await db("store", () =>
 			env.DB.prepare("INSERT INTO submissions (created_at, name, email, message, trapped) VALUES (?, ?, ?, ?, ?)")
-				.bind(new Date(now).toISOString(), input.name, input.email, input.message, trapped ? 1 : 0)
+				.bind(new Date(now).toISOString(), input.name, input.email, input.message, trapped ? 1 : ad ? 2 : 0)
 				.run(),
 		);
-		if (!trapped) await notify(env, input);
+		if (!trapped && !ad) await notify(env, input);
 		return { status: 200 };
 	} catch (e) {
 		if (!(e instanceof DbError)) throw e;

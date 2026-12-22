@@ -22,6 +22,8 @@ export default defineConfig({
 			DB: bindings.d1({ name: "pieter-receiver", id: "faa5a3e5-430f-4873-bb8e-8004b5219e88", dev: { remote: false } }),
 			// Salt for hashing the sender address (plan KTD5, KTD10). Locally read from .dev.vars; on Cloudflare a secret.
 			CONTACT_SALT: bindings.secret(),
+			// Secret of the Turnstile widget "pieterduijst.com contact form"; its public site key is in content/content.json.
+			TURNSTILE_SECRET: bindings.secret(),
 			// The built page, so requests outside /api/ that reach the Worker get the normal static answer (plan KTD2).
 			ASSETS: bindings.assets(),
 			// Mail to Pieter for each new form message; can only send to his verified Gmail address.

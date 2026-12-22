@@ -252,7 +252,7 @@ test('contact form: a failed request or an answer that is not the expected JSON 
   assert.match(fn, /else \{\s*say\(text\('failed'\), true\);/, 'the default outcome is the failure message');
   assert.match(fn, /link\.href = tiktok\.href/, 'the TikTok link comes from the page');
   // Values are only reset on success, inside the success branch.
-  assert.equal((fn.match(/\.reset\(\)/g) || []).length, 1, 'one reset only');
+  assert.equal((fn.match(/form\.reset\(\)/g) || []).length, 1, 'one reset only');
   assert.match(fn, /data\.ok === true && result\.status === 200\) \{\s*form\.reset\(\)/, 'the reset is inside the success branch');
   assert.ok(!/\.value = ''/.test(fn), 'fields are never blanked another way');
 });
@@ -324,7 +324,7 @@ test('contact form: a scripted run of the form code gives each outcome (fake pag
 
 // --- fixes from the security review: trap name, status in view, double submit -----------------------------
 
-const fakeForm = ({ fetchImpl, rect, innerHeight = 900, reduced = false, scrolls = [] } = {}) => {
+const fakeForm = ({ fetchImpl, rect, innerHeight = 900, reduced = false, scrolls = [], check = null } = {}) => {
   const el = (extra = {}) => ({ hidden: false, textContent: '', children: [], attrs: {}, listeners: {}, appendChild(c) { this.children.push(c); }, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, getAttribute(k) { return this.attrs[k] ?? null; }, addEventListener(t, f) { this.listeners[t] = f; }, focus() { this.focused = true; }, ...extra });
   const scrollable = (name, extra = {}) => el({ name, getBoundingClientRect: () => rect, scrollIntoView(o) { scrolls.push({ name, o }); }, ...extra });
   const status = scrollable('status'); const done = scrollable('done', { hidden: true }); const button = el({ textContent: 'Send' });
@@ -338,6 +338,11 @@ const fakeForm = ({ fetchImpl, rect, innerHeight = 900, reduced = false, scrolls
   const fetch = (url, opts) => { calls.push({ url, opts }); return fetchImpl(); };
   const document = { body: { classList: { add() {}, remove() {} } }, querySelector: (q) => (q.includes('data-section="booking"') ? section : null), createElement: () => el(), createTextNode: (t) => ({ text: t }), head: { appendChild() {} }, addEventListener() {}, documentElement: { classList: { toggle() {} } }, querySelectorAll: () => [], activeElement: null };
   const window = { fetch, innerHeight, location: { search: '' }, addEventListener() {}, matchMedia: () => ({ matches: reduced }) };
+  if (check) {
+    window.turnstile = check;
+    const find = form.querySelector;
+    form.querySelector = (q) => (q.includes('data-form-check') ? el() : find(q));
+  }
   vm.runInNewContext(siteJs(), { document, fetch, window, console });
   return { form, status, done, lines, inputs, calls, scrolls };
 };
@@ -407,4 +412,23 @@ test('contact form: the trap value is sent as hp_x and the old name is gone from
   submit(f); await tick();
   assert.equal(JSON.parse(f.calls[0].opts.body).hp_x, 'bot');
   assert.ok(!/website/.test(siteJs().replace(/^\s*\/\/.*$/gm, '')), 'no "website" field name left in the script');
+});
+
+test('contact form: with the Turnstile check, no answer sends nothing; an answer is sent along, and renewed after the try', async () => {
+  const run = async (value, reply) => {
+    let resets = 0;
+    const f = fakeForm({ rect: { top: 100, bottom: 200 }, fetchImpl: reply, check: { reset() { resets++; } } });
+    f.form.attrs['data-text-check-failed'] = 'CHECK';
+    f.inputs['cf-turnstile-response'] = { value };
+    submit(f); await tick();
+    return { ...f, resets };
+  };
+  const none = await run('', answer(200, { ok: true }));
+  assert.equal(none.calls.length, 0);
+  assert.equal(none.status.textContent, 'CHECK');
+  const good = await run('tok', answer(200, { ok: true }));
+  assert.equal(JSON.parse(good.calls[0].opts.body)['cf-turnstile-response'], 'tok');
+  const refused = await run('tok', answer(403, { ok: false, error: 'check_failed' }));
+  assert.equal(refused.status.textContent, 'CHECK');
+  assert.equal(refused.resets, 1);
 });

@@ -29,6 +29,11 @@
     "bookingLink": ""
   },
 
+  "turnstile": {
+    "_note": "Public site key of the Cloudflare Turnstile check on the contact form. The matching secret is only on the Worker (TURNSTILE_SECRET).",
+    "siteKey": "0x4AAAAAAG7-Kyv8pYxxru2O"
+  },
+
   "analytics": {
     "_todo": "Cloudflare Web Analytics site token, added after the first deploy. Empty means no analytics snippet.",
     "token": ""
@@ -144,9 +149,9 @@
     "heading": "Pick a time to talk",
     "text": "Choose a time for a free 30-minute video call with me. You get a confirmation by email with the link to the call, shown in your own time zone.",
     "priceLead": "Coaching after the free intro call",
-    "privacy": "The form collects your name, email address and message. Only I read them. I use them only to reply to you about a call. They are stored with Cloudflare and deleted after 12 months. If you want them deleted sooner, message me on TikTok. To stop spam, a scrambled form of your internet address is kept for a short time. Please do not share health or other sensitive details in the form. Nothing goes to Cal.com, the booking service I use, until you tap \"Show available times\". When you book a time, Cal.com receives your name, your email address and, if you like, a phone number. I use them only to plan our call and to reach you about it.",
+    "privacy": "The form collects your name, email address and message. Only I read them. I use them only to reply to you about a call. They are stored with Cloudflare and deleted after 12 months. If you want them deleted sooner, message me on TikTok. To stop spam, a scrambled form of your internet address is kept for a short time. Cloudflare also checks that the form is sent by a person and not a bot, and uses technical details of your browser and your internet address for that. Please do not share health or other sensitive details in the form. Nothing goes to Cal.com, the booking service I use, until you tap \"Show available times\". When you book a time, Cal.com receives your name, your email address and, if you like, a phone number. I use them only to plan our call and to reach you about it.",
     "_privacyNotOpenNote": "Shown instead of privacy while no booking link is set (there is no \"Show available times\" button then).",
-    "privacyNotOpen": "The form collects your name, email address and message. Only I read them. I use them only to reply to you about a call. They are stored with Cloudflare and deleted after 12 months. If you want them deleted sooner, message me on TikTok. To stop spam, a scrambled form of your internet address is kept for a short time. Please do not share health or other sensitive details in the form.",
+    "privacyNotOpen": "The form collects your name, email address and message. Only I read them. I use them only to reply to you about a call. They are stored with Cloudflare and deleted after 12 months. If you want them deleted sooner, message me on TikTok. To stop spam, a scrambled form of your internet address is kept for a short time. Cloudflare also checks that the form is sent by a person and not a bot, and uses technical details of your browser and your internet address for that. Please do not share health or other sensitive details in the form.",
     "loadLabel": "Show available times",
     "loading": "Loading available times.",
     "timeout": "The calendar did not load. You can still book or reach me below.",
@@ -167,6 +172,7 @@
       "sent": "Thank you. I have your details and will reply to you by email.",
       "failed": "Your message may not have gone through. What you typed is still here, so you can try again, or message me on TikTok:",
       "rateLimited": "Too many messages were sent just now. Please try again later, or reach me on TikTok:",
+      "checkFailed": "The check that you are human is not finished. Please wait a moment and try again, or message me on TikTok:",
       "errorName": "Please enter your name (up to 100 characters).",
       "errorEmail": "Please enter a valid email address.",
       "errorMessage": "Your message is too long. Please keep it under 1,000 characters."

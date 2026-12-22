@@ -23,6 +23,7 @@
 {{/unless}}
   <link rel="stylesheet" href="styles.css">
   <script src="site.js" defer></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 {{#if analytics.token}}
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{analytics.token}}"}'></script>
 {{/if}}
@@ -247,7 +248,7 @@
       </div>
       <div class="strip__actions">
         <p class="form__done" data-form-done tabindex="-1" role="status" hidden>{{booking.form.sent}}</p>
-        <form class="form" method="post" action="/api/contact" data-contact-form aria-label="{{booking.form.label}}" data-text-sending="{{booking.form.sending}}" data-text-failed="{{booking.form.failed}}" data-text-rate-limited="{{booking.form.rateLimited}}" data-text-error-name="{{booking.form.errorName}}" data-text-error-email="{{booking.form.errorEmail}}" data-text-error-message="{{booking.form.errorMessage}}">
+        <form class="form" method="post" action="/api/contact" data-contact-form aria-label="{{booking.form.label}}" data-text-sending="{{booking.form.sending}}" data-text-failed="{{booking.form.failed}}" data-text-rate-limited="{{booking.form.rateLimited}}" data-text-check-failed="{{booking.form.checkFailed}}" data-text-error-name="{{booking.form.errorName}}" data-text-error-email="{{booking.form.errorEmail}}" data-text-error-message="{{booking.form.errorMessage}}">
           <div class="form__field">
             <label for="contact-name">{{booking.form.labelName}}</label>
             <input id="contact-name" name="name" type="text" required maxlength="100" autocomplete="name" aria-describedby="contact-name-error">
@@ -267,6 +268,7 @@
             <label for="contact-hp-x">{{booking.form.trap}}</label>
             <input id="contact-hp-x" name="hp_x" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true">
           </div>
+          <div class="cf-turnstile" data-sitekey="{{turnstile.siteKey}}" data-action="contact" data-theme="light" data-form-check></div>
           <button type="submit" class="button">{{booking.form.send}}</button>
           <p class="form__status" data-form-status role="status"></p>
         </form>
