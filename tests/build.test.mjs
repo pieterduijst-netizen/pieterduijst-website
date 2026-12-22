@@ -491,7 +491,7 @@ test('recognise video off: its captions stay out of dist and raise no warning; w
   try {
     writeFileSync(join(root, 'media/site/how-1.jpg'), 'p');
     writeFileSync(join(root, 'media/site/recognise.vtt'), 'WEBVTT');
-    writeFileSync(join(root, 'content/content.json'), JSON.stringify(withContent((c) => { c.recognise.video = ''; })));
+    writeFileSync(join(root, 'content/content.json'), JSON.stringify(withContent((c) => { c.recognise.video = ''; c.recognise.image = ''; })));
     const off = build({ root, outDir: join(root, 'dist') });
     assert.ok(!off.warnings.some((w) => /recognise\.vtt/.test(w)), off.warnings.join('\n'));
     assert.deepEqual(walk(join(root, 'dist/media')).sort(), ['site/hero-poster.jpg', 'site/hero.vtt', 'site/how-1.jpg'], 'the still the placeholder shows is shipped, its captions are not');
@@ -560,7 +560,7 @@ test('the real project ships exactly the media its page uses', () => {
     // With the hero clip on, its poster takes the portrait's place (the portrait is then only the share image, used once site.url is set).
     const heroPicture = baseContent.hero.video ? baseContent.hero.poster : baseContent.hero.portrait;
     // The story still (story.image) shows only while the story video is off.
-    for (const f of [heroPicture, baseContent.recognise.poster, ...(realStory.video ? [realStory.poster] : [realStory.image])]) assert.ok(shipped.includes(f), `${f} is shipped`);
+    for (const f of [heroPicture, baseContent.recognise.image || baseContent.recognise.poster, ...(realStory.video ? [realStory.poster] : [realStory.image])]) assert.ok(shipped.includes(f), `${f} is shipped`);
     for (const f of ['statement.jpg', 'closing.jpg', 'facts-1.jpg', 'call-wide.jpg', 'videos.jpg']) assert.ok(!shipped.includes(`media/site/${f}`), `${f} (only a removed section used it) is not shipped`);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });

@@ -107,6 +107,9 @@
     "captions": "media/site/recognise.vtt",
     "videoLabel": "Pieter Duijst on who this coaching is for",
     "playLabel": "Play the video",
+    "_imageNote": "Pieter with his five sons in Haarlem, from his TikTok post of 2026-03-29 (he asked for it on 2026-12-22). It takes the place of the video window while video is empty. Clearing image brings back poster with the videoSoon label.",
+    "image": "media/site/family.jpg",
+    "imageAlt": "Pieter Duijst with his five sons",
     "videoSoon": "Video coming soon"
   },
 

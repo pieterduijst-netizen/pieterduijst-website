@@ -370,7 +370,7 @@ test('the not-therapy statement is in the footer, and the sections that once car
 
 // --- who this is for ---------------------------------------------------------
 
-test('recognise with an empty video path: label, heading, the lines as a list, a booking button, and the "video coming" window', () => {
+test('recognise with an empty video path: label, heading, the lines as a list, a booking button, and the picture', () => {
   for (const [state, html] of Object.entries(STATES)) {
     const s = section(html, 'recognise');
     assert.match(s, /^<section data-section="recognise" class="band band--tone" id="recognise">/, state);
@@ -384,11 +384,11 @@ test('recognise with an empty video path: label, heading, the lines as a list, a
     assert.ok(lines.length >= 4, 'at least four lines');
     assert.ok(s.indexOf('</ul>') < s.indexOf('data-action="book"'), `${state}: the booking button follows the list`);
     assert.ok(s.indexOf('class="halves__text"') < s.indexOf('class="halves__media"'), `${state}: text first, media second`);
-    // The placeholder window.
-    const figure = s.match(/<figure class="video-soon">([\s\S]*?)<\/figure>/);
-    assert.ok(figure, `${state}: the placeholder window`);
-    assert.match(figure[1], new RegExp(`<img src="${content.recognise.poster.replace(/\./g, '\\.')}" alt=""`));
-    assert.equal(textOf(figure[1].match(/<figcaption class="video-soon__label">([\s\S]*?)<\/figcaption>/)[1]), content.recognise.videoSoon);
+    // The picture of Pieter and his sons, in place of the "video coming" window.
+    const photo = s.match(/<img class="photo-frame"([^>]*)>/);
+    assert.ok(photo, `${state}: the picture`);
+    assert.ok(photo[1].includes(`src="${content.recognise.image}"`) && photo[1].includes(`alt="${content.recognise.imageAlt}"`));
+    assert.ok(!/video-soon/.test(s), `${state}: no placeholder while there is a picture`);
     assert.ok(!/<video\b|<track\b|<button\b|data-video|media-panel/.test(s), `${state}: no video element, play control or error line`);
     assert.ok(!/card__line|link-arrow|#notfor/.test(s), `${state}: no card row or link to a removed section`);
   }

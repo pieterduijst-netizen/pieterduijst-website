@@ -196,10 +196,15 @@
       <p class="small" data-video-error="recognise" hidden>{{videoError}}</p>
 {{/if}}
 {{#unless recognise.video}}
+{{#if recognise.image}}
+      <img class="photo-frame" src="{{recognise.image}}" alt="{{recognise.imageAlt}}" width="854" height="669" loading="lazy" decoding="async">
+{{/if}}
+{{#unless recognise.image}}
       <figure class="video-soon">
         <img src="{{recognise.poster}}" alt="" aria-hidden="true" width="720" height="1080" loading="lazy" decoding="async">
         <figcaption class="video-soon__label">{{recognise.videoSoon}}</figcaption>
       </figure>
+{{/unless}}
 {{/unless}}
     </div>
   </div>

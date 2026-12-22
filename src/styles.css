@@ -1092,6 +1092,18 @@ img.video-frame {
   bottom: var(--space-4);
 }
 
+/* A landscape photo in the same white frame, at its own proportions and as wide as the column. */
+.photo-frame {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  height: auto;
+  margin-inline: auto;
+  border: var(--space-3) solid var(--color-white);
+  border-radius: calc(var(--radius-media) + var(--space-3));
+  box-shadow: 0 0 0 1px var(--rule), 0 12px 32px -12px rgba(0, 0, 0, 0.18);
+}
+
 .video-soon > img {
   width: 100%;
   aspect-ratio: 9 / 16;
