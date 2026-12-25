@@ -59,11 +59,11 @@
     "facebookLink": "https://www.facebook.com/pieter.duijst.1/",
     "portrait": "media/site/portrait-3.jpg",
     "portraitAlt": "Pieter Duijst, smiling into the camera, close up",
-    "_videoNote": "His 3:51 'Meaning in Life' clip (media/video/hero-meaning.mp4, 720p, compressed from the 120 MB recording) takes the portrait's place in the hero. The video value is a relative path so it works in local testing; a release build needs an https address in video. Clearing video shows the portrait again. There are no captions yet: add media/site/hero-meaning.vtt and set captions to switch them on. The portrait still serves as the share image.",
-    "video": "https://pub-7512fb4c6115419eb572249c72949b61.r2.dev/hero-meaning.mp4",
-    "poster": "media/site/hero-meaning-poster.jpg",
-    "videoLabel": "Pieter Duijst on meaning in life, 3 minutes 51 seconds",
-    "playLabel": "Play (3:51)",
+    "_videoNote": "His 2:52 clip of 2026-12-25 (media/video/hero-december.mp4, 720p, compressed from the 318 MB recording; it replaced hero-meaning.mp4, which is kept) takes the portrait's place in the hero. The video value is a relative path so it works in local testing; a release build needs an https address in video. Clearing video shows the portrait again. There are no captions yet: add media/site/hero-december.vtt and set captions to switch them on. The portrait still serves as the share image.",
+    "video": "https://pub-7512fb4c6115419eb572249c72949b61.r2.dev/hero-december.mp4",
+    "poster": "media/site/hero-december-poster.jpg",
+    "videoLabel": "Pieter Duijst talks to you, 2 minutes 52 seconds",
+    "playLabel": "Play (2:52)",
     "captions": ""
   },
 
