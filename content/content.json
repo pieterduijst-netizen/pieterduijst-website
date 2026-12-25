@@ -78,9 +78,9 @@
       "What I did find was myself. You can go from chasing money in business to chasing peace in India and still miss it. The answers are inside you.",
       "Now that I found answers and did years of inner work, I live a truly abundant life full of health, love and joy."
     ],
-    "bookLink": "/buddha-at-work.pdf",
-    "bookLabel": "Read my book Buddha @ Work (PDF)",
-    "_bookNote": "Pieter's book, served from the site itself: the build copies media/downloads/buddha-at-work.pdf to /buddha-at-work.pdf. Empty bookLink hides the line.",
+    "bookLink": "/the-meaning-of-life.pdf",
+    "bookLabel": "Read my book The Meaning of Life (PDF)",
+    "_bookNote": "Pieter's book, served from the site itself: the build copies media/downloads/the-meaning-of-life.pdf to /the-meaning-of-life.pdf. Empty bookLink hides the line.",
     "video": "https://pub-7512fb4c6115419eb572249c72949b61.r2.dev/story-beach.mp4",
     "_note": "Pieter's story video (media/video/story-beach.mp4, 3:59, recorded on the beach; uploaded 2026-12-21). No captions yet: captions is empty, so the page has no caption track until a .vtt is added. The video value is a relative path so it works in local testing; a release build needs an https address in video. Clearing video shows the still in image in the same vertical window instead. poster, captions, videoLabel and playLabel belong to the clip.",
     "poster": "media/site/story-beach-poster.jpg",
